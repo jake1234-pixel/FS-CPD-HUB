@@ -838,17 +838,21 @@ async function generateCertificate(session, person, certId, templateBlob) {
   const head = "Certificate of CPD";
   page.drawText(head, { x: R - F.s.widthOfTextAtSize(head, 11), y: Y(64), size: 11, font: F.s, color: C(T.muted) });
 
-  let top = 172;
+  const outcomes = splitOutcomes(session.outcomes);
+  const tight = outcomes.length > 3;   // more outcomes: tighter spacing and two columns so they all fit
+  const longTitle = wrapLines(F.d, session.title, 24, maxW, 2).length > 1;
+  const ts = tight && longTitle ? 22 : 24, tl = tight && longTitle ? 27 : 30;
+  let top = tight ? (longTitle ? 128 : 146) : 172;
   page.drawText("This is to certify that", { x: L, y: Y(top), size: 13, font: F.r, color: C(T.muted) });
-  top += 54;
-  const ns = fitSize(F.d, person.name, maxW, 48, 26);
+  top += tight ? 48 : 54;
+  const ns = fitSize(F.d, person.name, maxW, tight ? 44 : 48, 26);
   page.drawText(person.name, { x: L - 1, y: Y(top), size: ns, font: F.d, color: C(T.fg) });
   top += 34;
   page.drawText(`completed the following ${session.kind ? session.kind.toLowerCase() : "session"}`, { x: L, y: Y(top), size: 13, font: F.r, color: C(T.muted) });
   top += 32;
-  for (const l of wrapLines(F.d, session.title, 24, maxW, 2)) { page.drawText(l, { x: L, y: Y(top), size: 24, font: F.d, color: C(T.fg) }); top += 30; }
+  for (const l of wrapLines(F.d, session.title, ts, maxW, 2)) { page.drawText(l, { x: L, y: Y(top), size: ts, font: F.d, color: C(T.fg) }); top += tl; }
 
-  top += 20;
+  top += tight ? 16 : 20;
   const cols = [["Date", fmtDate(session.date)], ["CPD", cpdLine(session)], ["Format", session.kind || "Online session"]];
   if (session.speakers) cols.push(["Presented by", session.speakers]);
   const colW = maxW / cols.length;
@@ -860,21 +864,35 @@ async function generateCertificate(session, person, certId, templateBlob) {
   });
   top += 24 + 17 * Math.max(...cols.map(([, v]) => wrapLines(F.m, v, 13, colW - 18, 2).length));
 
-  const outcomes = String(session.outcomes || "").split(/\n+/).map(x => x.replace(/^[-•*\s]+/, "").trim()).filter(Boolean).slice(0, 4);
+  const sy = tight ? 508 : 500;
   if (outcomes.length) {
-    top += 20;
+    top += tight ? 16 : 20;
     page.drawText("Learning outcomes", { x: L, y: Y(top), size: 10, font: F.s, color: C(T.muted) });
     top += 18;
-    for (const o of outcomes) {
-      const ls = wrapLines(F.r, o, 11, maxW - 14, 2);
-      page.drawText("•", { x: L, y: Y(top), size: 11, font: F.r, color: C(T.muted) });
-      ls.forEach((l, j) => page.drawText(l, { x: L + 13, y: Y(top + j * 15), size: 11, font: F.r, color: C(T.fg) }));
-      top += 15 * ls.length + 3;
-      if (top > 468) break;
+    const limit = sy - 34;
+    if (!tight) {
+      for (const o of outcomes) {
+        const ls = wrapLines(F.r, o, 11, maxW - 14, 2);
+        page.drawText("•", { x: L, y: Y(top), size: 11, font: F.r, color: C(T.muted) });
+        ls.forEach((l, j) => page.drawText(l, { x: L + 13, y: Y(top + j * 15), size: 11, font: F.r, color: C(T.fg) }));
+        top += 15 * ls.length + 3;
+        if (top > limit) break;
+      }
+    } else {
+      // two columns, filled row by row
+      const gap = 28, cw = (maxW - gap) / 2, fs = 10.5, lh = 14;
+      for (let i = 0; i < outcomes.length && top <= limit; i += 2) {
+        const pair = outcomes.slice(i, i + 2).map(o => wrapLines(F.r, o, fs, cw - 13, 2));
+        pair.forEach((ls, c) => {
+          const x = L + c * (cw + gap);
+          page.drawText("•", { x, y: Y(top), size: fs, font: F.r, color: C(T.muted) });
+          ls.forEach((l, j) => page.drawText(l, { x: x + 12, y: Y(top + j * lh), size: fs, font: F.r, color: C(T.fg) }));
+        });
+        top += lh * Math.max(...pair.map(x => x.length)) + 5;
+      }
     }
   }
 
-  const sy = 500;
   if (session.signatory) {
     page.drawLine({ start: { x: L, y: Y(sy - 18) }, end: { x: L + 200, y: Y(sy - 18) }, thickness: 1, color: C(T.rule) });
     page.drawText(session.signatory.trim(), { x: L, y: Y(sy), size: 11.5, font: F.s, color: C(T.fg) });
@@ -888,6 +906,8 @@ async function generateCertificate(session, person, certId, templateBlob) {
   return new Blob([await pdf.save()], { type: "application/pdf" });
 }
 
+const MAX_OUTCOMES = 6;
+function splitOutcomes(v) { return String(v || "").split(/\n+/).map(x => x.replace(/^[-•*\s]+/, "").trim()).filter(Boolean).slice(0, MAX_OUTCOMES); }
 // ---------- name matching ----------
 function nameVariants(name) {
   const t = normName(name).trim().split(" ").filter(Boolean);
@@ -1487,7 +1507,7 @@ function sessionPage() {
             <dt>Design</dt><dd>${design}</dd>
             ${ss.speakers ? `<dt>Presented by</dt><dd>${esc(ss.speakers)}</dd>` : ""}
             ${ss.signatory ? `<dt>Signed by</dt><dd>${esc(ss.signatory)}${ss.signatoryRole ? `, ${esc(ss.signatoryRole)}` : ""}</dd>` : ""}
-            ${String(ss.outcomes || "").trim() ? `<dt>Outcomes</dt><dd>${String(ss.outcomes).split(/\n+/).filter(Boolean).length} learning outcomes</dd>` : ""}
+            ${String(ss.outcomes || "").trim() ? `<dt>Outcomes</dt><dd>${plural(splitOutcomes(ss.outcomes).length, "learning outcome")}</dd>` : ""}
           </dl>
           <p class="help">New attendees get this certificate. Editing it doesn't change certificates already issued unless you choose to update them.</p>
         </section>
@@ -1617,7 +1637,7 @@ function stepSession() {
       <div class="fields two">${sSelect("s-kind", "Format", "kind", [["Online session", "Online session"], ["Event", "Event"], ["Workshop", "Workshop"], ["Conference", "Conference"], ["Roundtable", "Roundtable"]])}</div>
       ${gen ? `<details class="group" id="opt-details" ${optCount ? "open" : ""}><summary>Presenter, learning outcomes and signatory <small>Optional${optCount ? ` · ${optCount} added` : ""}</small>${icon("chevron-down")}</summary><div class="group-body">
         ${sInput("s-speakers", "Presented by", "speakers", "text", 'placeholder="e.g. Will Dickson"')}
-        <label class="field"><span>Learning outcomes</span><textarea id="s-outcomes" rows="3" data-sbind="outcomes" aria-describedby="help-outcomes" placeholder="Explain how rate expectations affect bond portfolios">${esc(ss.outcomes)}</textarea><span class="help" id="help-outcomes">One per line, up to four.</span></label>
+        <label class="field"><span>Learning outcomes</span><textarea id="s-outcomes" rows="4" data-sbind="outcomes" ${S.flow.errors.outcomes ? 'aria-invalid="true" aria-describedby="err-outcomes"' : 'aria-describedby="help-outcomes"'} placeholder="Explain how rate expectations affect bond portfolios">${esc(ss.outcomes)}</textarea>${S.flow.errors.outcomes ? "" : '<span class="help" id="help-outcomes">One per line, up to six.</span>'}${fieldErr("outcomes")}</label>
         <div class="fields two">${sInput("s-sig", "Signed by", "signatory", "text", 'placeholder="Full name"')}${sInput("s-sigrole", "Their role", "signatoryRole", "text", 'placeholder="e.g. Head of Investment"')}</div>
       </div></details>
       <details class="group" id="opt-design" ${ss.theme === "custom" ? "open" : ""}><summary>Certificate design <small>${{ dark: "Ink Navy", light: "White", custom: "Your own background" }[ss.theme]}</small>${icon("chevron-down")}</summary><div class="group-body">
@@ -2208,6 +2228,7 @@ function validateSession() {
   if (!ss.title.trim()) e.title = "Enter the session title.";
   if (!ss.date) e.date = "Enter the date of the session.";
   const h = Number(ss.hours); if (ss.hours === "" || isNaN(h) || h < 0 || h > 40) e.hours = "Enter CPD hours between 0 and 40, e.g. 1 or 1.5.";
+  const oc = String(ss.outcomes || "").split(/\n+/).filter(x => x.trim()).length; if (oc > MAX_OUTCOMES) e.outcomes = `Use up to ${MAX_OUTCOMES} learning outcomes. You have ${oc}.`;
   if (F.mode === "generate" && ss.theme === "custom" && !F.templateFile && !ss.templateFileId) e.template = "Choose a background file, or pick the Ink Navy or White design.";
   F.errors = e; return !Object.keys(e).length;
 }
