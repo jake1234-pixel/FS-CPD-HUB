@@ -633,6 +633,27 @@ footer { background: var(--ink); color: var(--soft); border-top: 0; }
 .topbar .btn-ghost { color: #fff; }
 .topbar .btn-ghost:hover { background: var(--navy-2); text-decoration: none; }
 @media (max-width: 520px) { .topbar .guide-link { display: none; } }
+
+/* ---------- sessions ---------- */
+.rec-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; text-align: left; text-underline-offset: 3px; }
+.rec-link:hover { text-decoration: underline; }
+.session-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 32px; align-items: start; }
+.session-main { display: grid; gap: 24px; min-width: 0; }
+.session-side { position: sticky; top: calc(76px + env(safe-area-inset-top, 0px)); min-width: 0; }
+.add-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.add-form .btn { height: 44px; }
+.add-form input { height: 44px; }
+.add-form .field { align-self: start; }
+.add-form .btn { align-self: start; margin-top: 27px; }
+.add-bulk { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.bulk-preview { display: grid; gap: 12px; }
+.head-actions { flex-wrap: nowrap; } @media (max-width: 560px) { .head-actions { flex-wrap: wrap; } table.stack td.hide-empty { display: none; } }
+.empty.flat { border: 0; border-radius: 0; }
+.delete-panel { border-color: var(--red); }
+.reissue { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
+@media (max-width: 1100px) { .add-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .add-form .btn { grid-column: 1 / -1; margin-top: 0; width: 100%; } }
+@media (max-width: 1000px) { .session-grid { grid-template-columns: minmax(0, 1fr); } .session-side { position: static; } }
+@media (max-width: 560px) { .add-form { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
 <div id="app"></div>
@@ -1178,11 +1199,12 @@ const todayISO = () => new Date().toISOString().slice(0, 10);
 const newSession = () => ({ id: "", title: "", date: todayISO(), hours: "1", cpdType: "Structured", kind: "Online session", speakers: "", outcomes: "", signatory: "", signatoryRole: "",
   theme: "dark", textColour: "dark", namePos: "45", showDetails: true, templateFileId: "", templateType: "" });
 const SESSION_FIELDS = Object.keys(newSession());
-const newFlow = (session) => ({ mode: "generate", step: 1, session: session || newSession(), errors: {}, attendees: null, uploads: [], issuing: null, result: null, templateFile: null });
+const newFlow = (session) => ({ mode: "generate", step: 1, session: session || newSession(), errors: {}, attendees: null, uploads: [], issuing: null, result: null, templateFile: null, edit: false, reissue: false });
 
 const S = {
   boot: "loading", bootError: "", isAdmin: false, canUpload: false,
-  view: "admin", route: "overview",            // admin routes: overview | issue | assign | advisers | insights
+  view: "admin", route: "overview",            // admin routes: overview (sessions) | session | issue | assign | advisers | insights
+  sessionId: "", sp: null, notice: null,       // open session page, its add-attendee state, and the last confirmation
   flow: newFlow(),
   preview: { node: null, error: "" },
   dir: { search: "", open: null, importing: false, csv: null, filter: "", sort: "name", limit: 50 },
@@ -1254,7 +1276,7 @@ function render() {
   attachPreview();
 }
 function go(route, opts = {}) {
-  S.view = "admin"; S.route = route; S.armed = null; render();
+  S.view = "admin"; S.route = route; S.armed = null; if (!opts.keepNotice) S.notice = null; render();
   if (!opts.keepScroll) window.scrollTo(0, 0);
   const h = $("main h1"); if (h && opts.focus !== false) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
 }
@@ -1270,17 +1292,17 @@ function adminShell() {
   if (S.boot === "error") return `<header class="topbar"><div class="wrap">${brand()}</div></header><main><div class="wrap">${msg("err", `<strong>The hub could not load.</strong><span>${esc(S.bootError)}</span>`)}</div></main>`;
   if (HUB_MODE === "server" && !S.isAdmin) return adminSignIn();
   const un = unassignedCerts().length;
-  const tab = (r, label, extra = "") => `<button type="button" data-action="go" data-route="${r}" ${S.route === r || (r === "overview" && (S.route === "issue" || S.route === "assign")) ? 'aria-current="page"' : ""}>${label}${extra}</button>`;
+  const tab = (r, label, extra = "") => `<button type="button" data-action="go" data-route="${r}" ${S.route === r || (r === "overview" && ["issue", "assign", "session"].includes(S.route)) ? 'aria-current="page"' : ""}>${label}${extra}</button>`;
   return `<header class="topbar"><div class="wrap">
       ${brand()}
       <nav class="nav" aria-label="Admin">
-        ${tab("overview", "Certificates", un ? `<span class="count" aria-label="${un} need assigning">${un}</span>` : "")}
+        ${tab("overview", "Sessions", un ? `<span class="count" aria-label="${un} need assigning">${un}</span>` : "")}
         ${tab("advisers", "Advisers")}
         ${tab("insights", "Insights")}
       </nav>
       <div class="topbar-end"><button class="btn btn-sm btn-secondary" data-action="preview-portal">${icon("eye")}<span class="btn-label">Adviser preview</span></button></div>
     </div></header>
-    <main id="main"><div class="wrap">${{ overview: overviewPage, issue: issuePage, assign: assignPage, advisers: advisersPage, insights: insightsPage }[S.route]()}</div></main>`;
+    <main id="main"><div class="wrap">${{ overview: overviewPage, session: sessionPage, issue: issuePage, assign: assignPage, advisers: advisersPage, insights: insightsPage }[S.route]()}</div></main>`;
 }
 function adminSignIn() {
   return signinScreen(`<form data-form="admin-login" novalidate>
@@ -1308,8 +1330,8 @@ function overviewPage() {
   const advisers = store.advisers(), certs = store.certs(), un = unassignedCerts();
   const issued = certs.length - un.length;
   const hours = certs.filter(c => !un.includes(c)).reduce((s, c) => s + (Number(c.cpdHours) || 0), 0);
-  return `<div class="page-head"><div><h1>Certificates</h1><p class="muted">Issue CPD certificates after each online session or event. Advisers download them from their account.</p></div>
-      <button class="btn btn-lg btn-primary" data-action="issue-new">${icon("plus-lg")} Issue certificates</button></div>
+  return `<div class="page-head"><div><h1>Sessions</h1><p class="muted">Create a session for each online session or event, then add attendees to issue their CPD certificates.</p></div>
+      <button class="btn btn-lg btn-primary" data-action="issue-new">${icon("plus-lg")} New session</button></div>
     ${store.loaded() ? "" : msg("info", "Loading saved records…", "clock")}
     <section class="strip" aria-label="Summary">
       <div><b>${advisers.length}</b><span>Adviser accounts</span></div>
@@ -1329,7 +1351,7 @@ function overviewPage() {
 const groupKeyOf = (c) => c.sessionId && sessionById(c.sessionId) ? "s:" + c.sessionId : "t:" + (c.eventTitle || "") + "|" + (c.eventDate || "");
 function certificatesRecords() {
   const certs = store.certs(); const advisers = adviserById(); const V = S.cv, q = normText(V.q).trim();
-  if (!certs.length) return `<div class="empty"><strong>No certificates yet</strong><span>Certificates appear here once you've issued some.</span><button class="btn btn-md btn-primary" data-action="issue-new">${icon("plus-lg")} Issue certificates</button></div>`;
+  if (!certs.length) return `<div class="empty"><strong>No certificates yet</strong><span>Certificates appear here once you've added attendees to a session.</span><button class="btn btn-md btn-primary" data-action="issue-new">${icon("plus-lg")} New session</button></div>`;
   let list = sortCerts(certs).map(c => ({ c, a: advisers.get(c.adviserId) }));
   if (V.session) list = list.filter(x => groupKeyOf(x.c) === V.session);
   if (V.status === "issued") list = list.filter(x => x.a); else if (V.status === "unassigned") list = list.filter(x => !x.a);
@@ -1382,15 +1404,15 @@ function sessionsPanel() {
   const all = sessionGroups();
   return `<div class="sessions-list"><h3 id="h-sessions" class="visually-hidden">Sessions</h3>
     ${all.length ? `<div class="table-wrap flush"><table class="stack hoverable">
-      <thead><tr><th>Session</th><th>Date</th><th>CPD</th><th class="num">Certificates</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
-      ${all.map(g => { const open = S.sessDel && S.sessDel.key === g.key; return `<tr class="${open ? "open" : ""}"><td><span class="rec-title">${esc(g.title)}</span><span class="sub">${esc(g.kind || "")}</span></td><td data-label="Date" class="date">${fmtDate(g.date)}</td>
+      <thead><tr><th>Session</th><th>Date</th><th>CPD</th><th class="num">Attendees</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+      ${all.map(g => { const open = S.sessDel && S.sessDel.key === g.key; return `<tr class="${open ? "open" : ""}"><td>${g.id ? `<button type="button" class="rec-link" data-action="open-session" data-id="${g.id}">${esc(g.title)}</button>` : `<span class="rec-title">${esc(g.title)}</span>`}<span class="sub">${esc(g.kind || "")}${g.id ? "" : " · uploaded before sessions"}</span></td><td data-label="Date" class="date">${fmtDate(g.date)}</td>
         <td data-label="CPD">${fmtHours(g.hours)} ${Number(g.hours) === 1 ? "hr" : "hrs"}${g.cpdType ? `<span class="sub">${esc(g.cpdType)}</span>` : ""}</td>
-        <td class="num" data-label="Certificates">${g.n}${g.un ? ` <span class="chip warn">${g.un} unassigned</span>` : ""}</td>
-        <td class="actions"><div class="row">${g.id ? `<button class="btn btn-sm btn-secondary" data-action="issue-more" data-id="${g.id}">Issue more</button>` : ""}
+        <td class="num" data-label="Attendees">${g.n}${g.un ? ` <span class="chip warn">${g.un} unassigned</span>` : ""}</td>
+        <td class="actions"><div class="row">${g.id ? `<button class="btn btn-sm btn-secondary" data-action="open-session" data-id="${g.id}" aria-label="Open ${esc(g.title)}">Open</button>` : ""}
           <button class="btn btn-sm btn-danger" data-action="sess-del" data-key="${esc(g.key)}" aria-expanded="${open}" aria-label="Delete ${esc(g.title)}">${icon("trash3")} Delete</button></div></td></tr>
         ${open ? sessionDeleteRow(g) : ""}`; }).join("")}
       </tbody></table></div>`
-    : `<div class="empty"><strong>No sessions yet</strong><span>Issue certificates for your first online session or event.</span><button class="btn btn-md btn-primary" data-action="issue-new">${icon("plus-lg")} Issue certificates</button></div>`}
+    : `<div class="empty"><strong>No sessions yet</strong><span>Create a session for your first online session or event, then add its attendees.</span><button class="btn btn-md btn-primary" data-action="issue-new">${icon("plus-lg")} New session</button></div>`}
   </div>`;
 }
 async function deleteSessionGroup(key) {
@@ -1400,27 +1422,173 @@ async function deleteSessionGroup(key) {
   try {
     await store.deleteSession({ id: g.id, certs: g.certs });
     for (const a of orphans) await store.deleteAdviser(a.id);
-    S.sessDel = null; render();
+    S.sessDel = null; if (S.route === "session") go("overview"); else render();
     toast(`Deleted ${g.title}${g.n ? ` and ${plural(g.n, "certificate")}` : ""}${orphans.length ? `, plus ${plural(orphans.length, "account")}` : ""}.`, "ok");
     document.getElementById("h-sessions")?.setAttribute("tabindex", "-1"); document.getElementById("h-sessions")?.focus();
   } catch (e) { S.sessDel.busy = false; render(); toast((e && e.message) || "The session couldn't be deleted. Try again.", "err"); }
 }
 
+
+// ---------- session page: one session, its certificate, and its attendees ----------
+function sessionPage() {
+  const ss = sessionById(S.sessionId);
+  if (!ss) return `<div class="page-head"><div><button class="back" data-action="go" data-route="overview">${icon("arrow-left")} Sessions</button><h1>Session not found</h1></div></div>
+    <div class="empty"><strong>This session no longer exists</strong><span>It may have been deleted.</span><button class="btn btn-md btn-secondary" data-action="go" data-route="overview">Back to sessions</button></div>`;
+  const SP = S.sp || (S.sp = { csv: null, busy: false });
+  const advisers = adviserById();
+  const rows = store.certs().filter(c => c.sessionId === ss.id).map(c => ({ c, a: advisers.get(c.adviserId) }))
+    .sort((x, y) => String((x.a && x.a.name) || x.c.fileName).localeCompare(String((y.a && y.a.name) || y.c.fileName)));
+  const g = { key: "s:" + ss.id, id: ss.id, title: ss.title, certs: rows.map(x => x.c), n: rows.length, un: rows.filter(x => !x.a).length };
+  const N = S.notice && S.notice.sessionId === ss.id ? S.notice : null;
+  const design = { dark: "Ink Navy", light: "White", custom: "Your own background" }[ss.theme] || "Ink Navy";
+  const deleting = S.sessDel && S.sessDel.key === g.key;
+  return `<div class="page-head"><div><button class="back" data-action="go" data-route="overview">${icon("arrow-left")} Sessions</button>
+      <h1>${esc(ss.title)}</h1><p class="muted">${fmtDate(ss.date)} · ${esc(cpdLine(ss))} · ${esc(ss.kind || "Online session")}</p></div>
+      <div class="row head-actions"><button class="btn btn-md btn-secondary" data-action="edit-session">${icon("award")} Edit certificate</button>
+      <button class="btn btn-md btn-danger" data-action="sess-del" data-key="${esc(g.key)}" aria-expanded="${deleting}">${icon("trash3")} Delete session</button></div></div>
+    ${deleting ? sessionDeletePanel(g) : ""}
+    ${N ? `<div id="sp-notice" tabindex="-1">${msg(N.kind, `<strong>${esc(N.text)}</strong>${N.created ? `<span>${plural(N.created, "new adviser account")} created.</span>` : ""}${N.queued ? `<span>${plural(N.queued, "certificate")} went to the assignment queue. <button class="btn btn-sm btn-secondary" data-action="go" data-route="assign">Assign now</button></span>` : ""}${N.failed && N.failed.length ? `<ul>${N.failed.slice(0, 6).map(f => `<li>${esc(f)}</li>`).join("")}</ul><span>Those weren't saved. Try them again.</span>` : ""}`)}</div>` : ""}
+    <div class="session-grid">
+      <div class="session-main">
+        <section class="panel" aria-labelledby="h-add">
+          <div><h2 id="h-add">Add an attendee</h2><p class="muted small">They get this session's certificate straight away, using the details and design on the right.</p></div>
+          <form data-form="add-attendee" class="add-form" novalidate>
+            <label class="field"><span>Full name <span class="req" aria-hidden="true">*</span></span><input id="sp-name" type="text" autocomplete="off" required></label>
+            <label class="field"><span>Email address <span class="req" aria-hidden="true">*</span></span><input id="sp-email" type="email" autocomplete="off" inputmode="email" required></label>
+            <label class="field"><span>Firm <span class="muted">(optional)</span></span><input id="sp-firm" type="text" autocomplete="off"></label>
+            <button class="btn btn-lg btn-primary" type="submit" ${S.canUpload ? "" : "disabled"}>${icon("plus-lg")} Add and issue</button>
+          </form>
+          <div class="add-bulk">
+            <label class="drop compact" data-drop="sp-csv">${icon("file-earmark-spreadsheet")}<span><strong>${SP.csv ? `Replace ${esc(SP.csv.fileName)}` : "Adding several people? Upload a CSV"}</strong><br><small>Email and name columns, firm optional.</small></span><input id="sp-csv-input" type="file" accept=".csv,text/csv"></label>
+            <div class="row"><button class="btn btn-sm btn-ghost" data-action="csv-template">${icon("download")} CSV template</button><button class="btn btn-sm btn-ghost" data-action="sp-upload-pdfs">${icon("file-earmark-pdf")} Upload ready-made PDFs instead</button></div>
+          </div>
+          ${SP.csv ? spCsvPreview(ss, SP) : ""}
+        </section>
+        <section class="list-panel" aria-labelledby="h-att-list">
+          <div class="list-head"><h2 id="h-att-list">Attendees <span class="muted">${rows.length}</span></h2>
+            ${rows.some(x => x.a) ? `<button class="btn btn-md btn-secondary" data-action="sp-zip">${icon("download")} Download all</button>` : ""}</div>
+          ${rows.length ? `<table class="hoverable stack"><thead><tr><th>Attendee</th><th>Firm</th><th>Issued</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+            ${rows.map(({ c, a }) => `<tr><td>${a ? `<span class="rec-title">${esc(a.name)}</span><span class="sub">${esc(a.email)}</span>` : `<span class="rec-title">${esc(c.fileName || "Certificate")}</span><span class="sub">No adviser yet</span>`}</td>
+              <td ${a && a.firm ? 'data-label="Firm"' : 'class="hide-empty"'}>${esc((a && a.firm) || "")}</td>
+              <td data-label="Issued" class="date">${c.uploadedAt ? fmtDate(String(c.uploadedAt).slice(0, 10)) : ""}</td>
+              <td>${a ? `<span class="chip ok">${icon("check2")} Issued</span>` : `<span class="chip warn">${icon("exclamation-circle")} Needs assigning</span>`}</td>
+              <td class="actions"><div class="row">${a ? "" : `<button class="btn btn-sm btn-secondary" data-action="go" data-route="assign">Assign</button>`}
+                <button class="btn btn-sm btn-ghost" data-action="preview" data-id="${c.id}">${icon("eye")} Preview</button>
+                <button class="btn btn-sm btn-ghost btn-icon" data-action="download" data-id="${c.id}" aria-label="Download PDF${a ? ` for ${esc(a.name)}` : ""}" title="Download PDF">${icon("download")}</button>
+                ${delBtn("cert", c.id, "Remove")}</div></td></tr>`).join("")}
+          </tbody></table>` : `<div class="empty flat"><strong>No attendees yet</strong><span>Add someone above, or upload a CSV of everyone who attended.</span></div>`}
+        </section>
+      </div>
+      <aside class="session-side" aria-label="Certificate">
+        <section class="panel">
+          <div class="panel-head"><h2>Certificate</h2><button class="btn btn-sm btn-secondary" data-action="edit-session">Edit</button></div>
+          <div class="preview-box" id="cert-preview">${previewPlaceholder()}</div>
+          <dl class="dl">
+            <dt>Design</dt><dd>${design}</dd>
+            ${ss.speakers ? `<dt>Presented by</dt><dd>${esc(ss.speakers)}</dd>` : ""}
+            ${ss.signatory ? `<dt>Signed by</dt><dd>${esc(ss.signatory)}${ss.signatoryRole ? `, ${esc(ss.signatoryRole)}` : ""}</dd>` : ""}
+            ${String(ss.outcomes || "").trim() ? `<dt>Outcomes</dt><dd>${String(ss.outcomes).split(/\n+/).filter(Boolean).length} learning outcomes</dd>` : ""}
+          </dl>
+          <p class="help">New attendees get this certificate. Editing it doesn't change certificates already issued unless you choose to update them.</p>
+        </section>
+      </aside>
+    </div>`;
+}
+// CSV upload on the session page: checked against this session, then issued in one go
+function spRows(ss, csv) {
+  const byEmail = new Map(store.advisers().map(x => [normEmail(x.email), x]));
+  return csv.people.map(p => { const ex = byEmail.get(p.email); const has = ex && store.certs().some(c => c.adviserId === ex.id && c.sessionId === ss.id); return { ...p, status: has ? "issued" : ex ? "existing" : "new" }; });
+}
+function spCsvPreview(ss, SP) {
+  const C = SP.csv;
+  if (C.missingColumns) return msg("err", `<strong>We couldn't find the columns we need in ${esc(C.fileName)}.</strong><span>${CSV_HELP}</span>`);
+  const rows = spRows(ss, C), todo = rows.filter(r => r.status !== "issued"), issued = rows.length - todo.length;
+  const label = { new: ["new", "New account"], existing: ["neutral", "Has an account"], issued: ["warn", "Already has this certificate"] };
+  return `<div class="bulk-preview" id="sp-bulk">
+    <div class="counts"><span class="chip neutral">${plural(rows.length, "attendee")}</span><span class="chip new">${rows.filter(r => r.status === "new").length} new accounts</span>${issued ? `<span class="chip warn">${issued} already issued</span>` : ""}${C.duplicates.length ? `<span class="chip warn">${plural(C.duplicates.length, "duplicate row")}</span>` : ""}${C.invalid.length ? `<span class="chip err">${C.invalid.length} invalid</span>` : ""}</div>
+    ${C.invalid.length ? msg("err", `<strong>${plural(C.invalid.length, "row")} will be left out.</strong><ul>${C.invalid.slice(0, 5).map(x => `<li>Row ${x.row}${x.name ? ` (${esc(x.name)})` : ""}: ${esc(x.text)}</li>`).join("")}</ul>`) : ""}
+    ${issued ? msg("info", `<span>${plural(issued, "attendee")} already ${issued === 1 ? "has" : "have"} a certificate for this session and will be skipped.</span>`) : ""}
+    ${rows.length ? `<div class="table-wrap scroll-y"><table><thead><tr><th>Attendee</th><th>Firm</th><th>Account</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${esc(r.name)}</strong><span class="sub">${esc(r.email)}</span></td><td>${esc(r.firm || "")}</td><td><span class="chip ${label[r.status][0]}">${label[r.status][1]}</span></td></tr>`).join("")}</tbody></table></div>` : ""}
+    ${SP.busy ? `<p class="small muted" aria-live="polite" id="sp-progress">Issuing ${SP.busy.done} of ${SP.busy.total}. Keep this page open.</p>` : ""}
+    <div class="row end"><button class="btn btn-md btn-secondary" data-action="sp-csv-cancel" ${SP.busy ? "disabled" : ""}>Cancel</button>
+      <button class="btn btn-lg btn-primary ${SP.busy ? "is-loading" : ""}" data-action="sp-csv-issue" ${todo.length && S.canUpload && !SP.busy ? "" : "disabled"}>Issue ${plural(todo.length, "certificate")}</button></div>
+  </div>`;
+}
+function sessionDeletePanel(g) {
+  const orphans = onlyThisSession(g), busy = S.sessDel && S.sessDel.busy;
+  return `<div class="panel delete-panel" role="group" aria-labelledby="del-h-${esc(g.key)}">
+    ${msg("warn", `<strong id="del-h-${esc(g.key)}">Delete ${esc(g.title)}?</strong><span>This permanently removes the session${g.n ? ` and its ${plural(g.n, "certificate")}` : ""}. Advisers will no longer see ${g.n === 1 ? "it" : "them"} in their accounts. This can't be undone.</span>`)}
+    ${orphans.length ? `<label class="check"><input type="checkbox" id="del-orphans" ${S.sessDel.orphans ? "checked" : ""} data-action="del-orphans"> Also delete ${plural(orphans.length, "adviser account")} with no other certificates: ${orphans.slice(0, 5).map(a => esc(a.name)).join(", ")}${orphans.length > 5 ? ` and ${orphans.length - 5} more` : ""}</label>` : ""}
+    <div class="row"><button class="btn btn-sm btn-danger armed ${busy ? "is-loading" : ""}" data-action="sess-del-confirm" data-key="${esc(g.key)}" ${busy ? "disabled" : ""}>${icon("trash3")} Delete session${g.n ? ` and ${plural(g.n, "certificate")}` : ""}</button>
+      <button class="btn btn-sm btn-secondary" data-action="sess-del-cancel" ${busy ? "disabled" : ""}>Cancel</button></div>
+  </div>`;
+}
+function openSession(id, opts = {}) {
+  if (S.sessionId !== id) S.sp = { csv: null, busy: false };
+  S.sessionId = id; S.sessDel = null; S.preview = { node: null, error: "" };
+  go("session", opts); schedulePreview(0);
+  if (opts.keepNotice) { const n = document.getElementById("sp-notice"); if (n) n.focus({ preventScroll: true }); }
+}
+// Issue certificates to people for a saved session, using its stored details and design
+async function issueToPeople(ss, people, onStep) {
+  const meta = { sessionId: ss.id, eventTitle: String(ss.title).trim(), eventDate: ss.date, cpdHours: Number(ss.hours) || 0, eventKind: ss.kind, cpdType: ss.cpdType || "" };
+  const r = await store.importAdvisers(people.map(p => ({ email: p.email, name: p.name, firm: p.firm || "" })), { noRefresh: true });
+  const ids = r.ids || {}, res = { issued: [], failed: [], created: r.added || 0, certIds: [] };
+  const tpl = ss.theme === "custom" && ss.templateFileId ? await store.templateBlob(ss) : null;
+  for (const p of people) {
+    try {
+      const certId = uid(), blob = await generateCertificate(ss, p, certId, tpl);
+      await store.addCertificate(new File([blob], safeFile(`${p.name} - ${ss.title}`) + ".pdf", { type: "application/pdf" }), { ...meta, id: certId, adviserId: ids[p.email], matchMethod: "generated" });
+      res.issued.push(p); res.certIds.push(certId);
+    } catch (e) { res.failed.push(`${p.name}: ${e.message || e.code || "failed"}`); }
+    if (onStep) onStep();
+  }
+  if (store.afterBatch) await store.afterBatch();
+  return res;
+}
+async function saveEdit(btn) {
+  if (!validateSession()) { render(); focusFirstError(); announce("Check the highlighted fields."); return; }
+  const F = S.flow, ss = F.session; setBusy(btn, true);
+  try {
+    if (F.templateFile) { Object.assign(ss, await store.uploadTemplate(F.templateFile)); F.templateFile = null; }
+    const body = { id: ss.id }; SESSION_FIELDS.forEach(k => { if (k !== "id") body[k] = ss[k]; }); body.title = String(body.title).trim(); body.hours = String(body.hours);
+    await store.saveSession(body);
+    let updated = 0, failed = [];
+    if (F.reissue) {
+      const fresh = { ...ss, ...body }, adv = adviserById();
+      const tpl = fresh.theme === "custom" && fresh.templateFileId ? await store.templateBlob(fresh) : null;
+      const meta = { sessionId: ss.id, eventTitle: fresh.title, eventDate: fresh.date, cpdHours: Number(fresh.hours) || 0, eventKind: fresh.kind, cpdType: fresh.cpdType || "" };
+      for (const c of store.certs().filter(c => c.sessionId === ss.id && c.matchMethod === "generated" && c.adviserId)) {
+        const a = adv.get(c.adviserId); if (!a) continue;
+        try {
+          const certId = uid(), blob = await generateCertificate(fresh, a, certId, tpl);
+          await store.addCertificate(new File([blob], safeFile(`${a.name} - ${fresh.title}`) + ".pdf", { type: "application/pdf" }), { ...meta, id: certId, adviserId: a.id, matchMethod: "generated" });
+          await store.deleteCertificate(c); updated++;
+        } catch (e) { failed.push(`${a.name}: ${e.message || "failed"}`); }
+      }
+      if (store.afterBatch) await store.afterBatch();
+    }
+    S.notice = { sessionId: ss.id, kind: failed.length ? "warn" : "ok", failed, text: updated ? `Certificate saved and ${plural(updated, "issued certificate")} updated.` : "Certificate saved. New attendees will get the updated version." };
+    openSession(ss.id, { keepNotice: true }); toast("Certificate saved", "ok");
+  } catch (e) { setBusy(btn, false); toast(e.message || "The changes couldn't be saved. Try again.", "err"); }
+}
+
 // ---------- issue flow ----------
 const STEP_LABELS = () => S.flow.mode === "generate"
-  ? [["Session details", "Title, date and CPD"], ["Attendees", "Upload the attendee list"], ["Review and issue", "Check, then issue"]]
-  : [["Session details", "Title, date and CPD"], ["Certificates", "Upload PDFs and match"], ["Review and issue", "Check, then issue"]];
+  ? [["Certificate", "Session details and design"], ["Attendees", "Add now or later"], ["Review", "Check, then create"]]
+  : [["Certificate", "Session details and design"], ["Certificate PDFs", "Upload and match"], ["Review", "Check, then create"]];
+const modeSwitch = () => `<div class="seg" role="group" aria-label="How you're adding attendees">
+  <button type="button" data-action="mode-btn" data-v="generate" aria-pressed="${S.flow.mode === "generate"}">Attendee list</button>
+  <button type="button" data-action="mode-btn" data-v="upload" aria-pressed="${S.flow.mode === "upload"}">Ready-made certificate PDFs</button></div>`;
 
 function issuePage() {
   const F = S.flow, ss = F.session;
   if (F.result) return resultView();
   const steps = STEP_LABELS();
-  return `<div class="page-head"><div><button class="back" data-action="go" data-route="overview">${icon("arrow-left")} Certificates</button>
-      <h1>${ss.id ? `Issue more: ${esc(ss.title)}` : "Issue certificates"}</h1></div></div>
-    ${F.step < 3 ? `<fieldset class="choice"><legend class="visually-hidden">How do you want to issue certificates?</legend>
-      <label><input type="radio" name="mode" id="mode-generate" value="generate" data-action="mode" ${F.mode === "generate" ? "checked" : ""}><strong>Generate from an attendee list</strong><small>Upload the attendee CSV. The hub creates the PDFs and any missing accounts.</small></label>
-      <label><input type="radio" name="mode" id="mode-upload" value="upload" data-action="mode" ${F.mode === "upload" ? "checked" : ""}><strong>Upload existing certificate PDFs</strong><small>Use certificates made elsewhere. Each is matched to an adviser by the name on it.</small></label>
-    </fieldset>` : ""}
+  const back = ss.id ? `<button class="back" data-action="open-session" data-id="${ss.id}">${icon("arrow-left")} ${esc(ss.title)}</button>` : `<button class="back" data-action="go" data-route="overview">${icon("arrow-left")} Sessions</button>`;
+  if (F.edit) return `<div class="page-head"><div>${back}<h1>Edit certificate</h1><p class="muted">Change the session details or design. New attendees get the updated certificate.</p></div></div>${stepSession()}`;
+  return `<div class="page-head"><div>${back}
+      <h1>${ss.id ? `Add attendees: ${esc(ss.title)}` : "New session"}</h1></div></div>
     <nav aria-label="Progress"><ol class="steps">${steps.map(([t, sub], i) => { const n = i + 1, cur = F.step === n, done = n < F.step;
       return `<li><button type="button" class="${done ? "done" : ""}" ${cur ? 'aria-current="step"' : ""} ${done ? `data-action="step" data-n="${n}"` : 'tabindex="-1"'}><span class="n">${done ? icon("check2") : n}</span><span>${t}<span class="label-sub">${sub}</span></span></button></li>`; }).join("")}</ol></nav>
     ${[stepSession, F.mode === "generate" ? stepAttendees : stepUploads, stepReview][F.step - 1]()}`;
@@ -1437,7 +1605,7 @@ function sSelect(id, label, k, options) {
   return `<label class="field"><span>${label}</span><select id="${id}" data-sbind="${k}">${options.map(([v, t]) => `<option value="${esc(v)}" ${String(S.flow.session[k]) === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
 }
 function stepSession() {
-  const F = S.flow, ss = F.session, gen = F.mode === "generate";
+  const F = S.flow, ss = F.session, gen = true;
   const optCount = ["speakers", "outcomes", "signatory"].filter(k => String(ss[k] || "").trim()).length;
   const form = `<div class="form">
       ${sInput("s-title", "Session title", "title", "text", 'autocomplete="off" placeholder="e.g. Breakaway planning: your first 90 days"', true, "Shown on the certificate and in the adviser's account.")}
@@ -1464,7 +1632,8 @@ function stepSession() {
           <label class="check"><input id="s-details" type="checkbox" data-sbind="showDetails" ${ss.showDetails !== false ? "checked" : ""}> Add session title, date and CPD hours under the name</label>` : ""}
       </div></details>` : ""}
     </div>`;
-  const next = gen ? "Continue to attendees" : "Continue to certificates";
+  const next = F.edit ? "Save changes" : "Continue to attendees";
+  const issuedGenerated = ss.id ? store.certs().filter(c => c.sessionId === ss.id && c.matchMethod === "generated" && c.adviserId).length : 0;
   const previewCol = gen ? `<aside class="preview-col sticky" aria-label="Certificate preview"><div class="panel">
       <div class="panel-head"><h2>Preview</h2><span class="small muted">${F.attendees && F.attendees.people.length ? "First attendee's name" : "Sample name"}</span></div>
       <div class="preview-box" id="cert-preview">${previewPlaceholder()}</div></div></aside>`
@@ -1473,8 +1642,10 @@ function stepSession() {
       <p class="muted small">Anything that can't be matched with confidence is flagged for you to choose before issuing, or can go to the assignment queue.</p></div></aside>`;
   return `<section class="split">
       <div class="panel"><h2 class="visually-hidden">Session details</h2>${form}
+        ${F.edit && issuedGenerated ? `<div class="reissue"><label class="check"><input type="checkbox" id="reissue" data-action="reissue-toggle" ${F.reissue ? "checked" : ""}> Also update the ${plural(issuedGenerated, "certificate")} already issued</label>
+          <p class="help">Leave this unticked to keep issued certificates as they are. Ticked, each attendee's certificate is replaced with a new one using these details.</p></div>` : ""}
         <div class="row between">${gen ? `<button class="btn btn-md btn-secondary only-mobile" data-action="preview-modal">${icon("eye")} Preview certificate</button>` : "<span></span>"}
-        <button class="btn btn-lg btn-primary" data-action="next">${next} ${icon("arrow-right")}</button></div></div>
+        <button class="btn btn-lg btn-primary" data-action="${F.edit ? "save-edit" : "next"}">${next}${F.edit ? "" : " " + icon("arrow-right")}</button></div></div>
       ${previewCol}
     </section>`;
 }
@@ -1498,7 +1669,8 @@ function stepAttendees() {
   const sel = rows.filter(r => r.include), dupIssued = rows.filter(r => r.status === "issued").length;
   const label = { new: ["new", "New account"], existing: ["neutral", "Has an account"], issued: ["warn", "Already has this certificate"] };
   return `<section class="panel" aria-labelledby="h-att">
-    <div class="panel-head"><div><h2 id="h-att">Attendees</h2><p class="muted small">${CSV_HELP}</p></div>
+    ${modeSwitch()}
+    <div class="panel-head"><div><h2 id="h-att">Attendees</h2><p class="muted small">${CSV_HELP}${S.flow.session.id ? "" : " You can also skip this and add attendees later from the session page."}</p></div>
       <button class="btn btn-sm btn-ghost" data-action="csv-template">${icon("download")} CSV template</button></div>
     <label class="drop ${A ? "compact" : ""}" data-drop="att">${icon("file-earmark-spreadsheet")}<span><strong>${A ? `Replace ${esc(A.fileName)}` : "Choose the attendee CSV"}</strong>${A ? "" : "<br><small>or drop it here</small>"}</span><input id="att-input" type="file" accept=".csv,text/csv"></label>
     ${fieldErr("attendees")}
@@ -1519,7 +1691,8 @@ function stepAttendees() {
           <td><strong>${esc(r.name)}</strong><span class="sub">${esc(r.email)}</span></td><td>${esc(r.firm || "")}</td><td><span class="chip ${label[r.status][0]}">${label[r.status][1]}</span></td></tr>`).join("")}
       </tbody></table></div>` : ""}`) : ""}
     <div class="row between"><button class="btn btn-md btn-secondary" data-action="step" data-n="1">${icon("arrow-left")} Back</button>
-      <button class="btn btn-lg btn-primary" data-action="next" ${sel.length ? "" : "disabled"}>Review ${plural(sel.length, "certificate")} ${icon("arrow-right")}</button></div>
+      <div class="row">${S.flow.session.id ? "" : `<button class="btn btn-md btn-ghost" data-action="skip-attendees">Skip for now</button>`}
+      <button class="btn btn-lg btn-primary" data-action="next" ${sel.length ? "" : "disabled"}>Review ${plural(sel.length, "certificate")} ${icon("arrow-right")}</button></div></div>
   </section>`;
 }
 
@@ -1537,7 +1710,8 @@ function stepUploads() {
   const c = (k) => rows.filter(r => r.status === k).length;
   const willIssue = rows.filter(r => r.include && r.status !== "error" && r.status !== "reading").length;
   return `<section class="panel" aria-labelledby="h-up">
-    <div class="panel-head"><div><h2 id="h-up">Certificates</h2><p class="muted small">Add every certificate for this session. PDF, PNG or JPG.</p></div></div>
+    ${modeSwitch()}
+    <div class="panel-head"><div><h2 id="h-up">Certificate PDFs</h2><p class="muted small">Add every certificate for this session. PDF, PNG or JPG.</p></div></div>
     ${!store.advisers().length ? msg("info", `<span>No adviser accounts exist yet, so nothing can be matched. Import advisers first from the Advisers tab, or continue and assign certificates later.</span>`) : ""}
     <label class="drop ${rows.length ? "compact" : ""}" data-drop="certs">${icon("cloud-arrow-up")}<span><strong>${rows.length ? "Add more certificates" : "Choose certificate files"}</strong>${rows.length ? "" : "<br><small>or drop them here. Select as many as you like.</small>"}</span><input id="cert-input" type="file" multiple accept=".pdf,application/pdf,.png,.jpg,.jpeg,image/png,image/jpeg"></label>
     ${fieldErr("uploads")}
@@ -1556,7 +1730,8 @@ function stepUploads() {
         </tr>`).join("")}
       </tbody></table></div>` : ""}
     <div class="row between"><button class="btn btn-md btn-secondary" data-action="step" data-n="1">${icon("arrow-left")} Back</button>
-      <button class="btn btn-lg btn-primary" data-action="next" ${willIssue && !reading ? "" : "disabled"}>Review ${plural(willIssue, "certificate")} ${icon("arrow-right")}</button></div>
+      <div class="row">${S.flow.session.id ? "" : `<button class="btn btn-md btn-ghost" data-action="skip-attendees">Skip for now</button>`}
+      <button class="btn btn-lg btn-primary" data-action="next" ${willIssue && !reading ? "" : "disabled"}>Review ${plural(willIssue, "certificate")} ${icon("arrow-right")}</button></div></div>
   </section>`;
 }
 
@@ -1587,10 +1762,11 @@ function stepReview() {
       ${F.mode === "generate" ? `<dt>Design</dt><dd>${{ dark: "Ink Navy", light: "White", custom: "Your own background" }[ss.theme]}</dd>` : `<dt>Source</dt><dd>Uploaded PDFs</dd>`}
     </dl>
     <div class="summary">${plan.cells.map(([l, n, lead]) => `<div class="${lead ? "lead" : ""}"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+    ${!plan.total && !ss.id ? msg("info", `<span>No attendees yet. The session and its certificate design will be saved, and you can add attendees from the session page whenever you're ready.</span>`) : ""}
     ${queued ? msg("info", `<span>${plural(queued, "certificate")} will be stored without an adviser and wait in the assignment queue until you choose who ${queued === 1 ? "it belongs" : "they belong"} to.</span>`) : ""}
     ${F.issuing ? `<div style="display:grid;gap:8px" aria-live="polite"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${F.issuing.total}" aria-valuenow="${F.issuing.done}" aria-label="Issuing certificates"><i style="width:${(F.issuing.done / Math.max(1, F.issuing.total)) * 100}%"></i></div><p class="small muted">${esc(F.issuing.phase)} ${F.issuing.done} of ${F.issuing.total}. Keep this page open.</p></div>` : ""}
     <div class="row between"><button class="btn btn-md btn-secondary" data-action="step" data-n="2" ${F.issuing ? "disabled" : ""}>${icon("arrow-left")} Back</button>
-      <button class="btn btn-lg btn-primary ${F.issuing ? "is-loading" : ""}" data-action="issue" ${F.issuing ? 'aria-busy="true" aria-disabled="true"' : plan.total && S.canUpload ? "" : "disabled"}>Issue ${plural(plan.total, "certificate")}</button></div>
+      <button class="btn btn-lg btn-primary ${F.issuing ? "is-loading" : ""}" data-action="issue" ${F.issuing ? 'aria-busy="true" aria-disabled="true"' : (plan.total || !ss.id) && S.canUpload ? "" : "disabled"}>${plan.total ? (ss.id ? `Issue ${plural(plan.total, "certificate")}` : `Create session and issue ${plural(plan.total, "certificate")}`) : "Create session"}</button></div>
     ${!S.canUpload ? msg("err", "<span>You have view-only access to this hub, so you can't issue certificates.</span>") : ""}
   </section>`;
 }
@@ -1768,7 +1944,7 @@ function insightsPage() {
       <label class="field" style="min-width:170px"><span class="visually-hidden">Period</span><select id="ins-period" data-ins="period">${PERIODS.map(([v, t]) => `<option value="${v}" ${I.period === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
       <label class="check"><input id="ins-internal" type="checkbox" data-ins="includeInternal" ${I.includeInternal ? "checked" : ""}> Include colleagues</label>
     </div></div>`;
-  if (!D.allSessions.length) return head + `<div class="empty"><strong>No data yet</strong><span>Insights appear once certificates have been issued.</span><button class="btn btn-md btn-primary" data-action="issue-new">${icon("plus-lg")} Issue certificates</button></div>`;
+  if (!D.allSessions.length) return head + `<div class="empty"><strong>No data yet</strong><span>Insights appear once certificates have been issued.</span><button class="btn btn-md btn-primary" data-action="issue-new">${icon("plus-lg")} New session</button></div>`;
   const maxFirm = Math.max(1, ...D.firmList.map(f => f.people.length));
   const firmLabel = (p) => { const f = D.firmList.find(x => x.key === p.fk.key); return f ? f.label : ""; };
   const firmRows = D.firmList.slice(0, I.showAllFirms ? 9999 : 15).map(f => { const open = I.firmOpen === f.key; return `
@@ -1992,14 +2168,16 @@ async function downloadZip(certs, zipName, folderPerAdviser) {
 
 // live certificate preview for the issue flow
 let previewTimer, previewSeq = 0;
-function schedulePreview(delay = 350) { if (S.flow.mode !== "generate") return; clearTimeout(previewTimer); previewTimer = setTimeout(buildPreview, delay); }
+function schedulePreview(delay = 350) { clearTimeout(previewTimer); previewTimer = setTimeout(buildPreview, delay); }
 async function buildPreview() {
   const seq = ++previewSeq, F = S.flow;
   try {
-    const first = F.attendees && F.attendees.people[0];
-    const sess = { ...F.session, title: F.session.title.trim() || "Session title" };
+    const saved = S.route === "session" ? sessionById(S.sessionId) : null;
+    const base = saved || F.session;
+    const first = saved ? null : F.attendees && F.attendees.people[0];
+    const sess = { ...base, title: String(base.title || "").trim() || "Session title" };
     let tpl = null;
-    if (sess.theme === "custom") { tpl = F.templateFile || (sess.templateFileId ? await store.templateBlob(sess) : null); if (!tpl) { S.preview = { node: null, error: "Choose a background file to see the preview." }; attachPreview(); return; } }
+    if (sess.theme === "custom") { tpl = (saved ? null : F.templateFile) || (sess.templateFileId ? await store.templateBlob(sess) : null); if (!tpl) { S.preview = { node: null, error: "Choose a background file to see the preview." }; attachPreview(); return; } }
     const blob = await generateCertificate(sess, { name: first ? first.name : "Jane Smith" }, "SAMPLE0000AB", tpl);
     if (seq !== previewSeq) return;
     const holder = document.createElement("div"); await renderInto(holder, blob, "application/pdf", 700);
@@ -2071,7 +2249,7 @@ function flagUploadDuplicate(r) {
   else if (r.status === "duplicate") { r.status = "matched"; r.include = true; r.note = ""; }
 }
 async function issueNow() {
-  const F = S.flow, ss = F.session;
+  const F = S.flow, ss = F.session, wasNew = !ss.id;
   const gen = F.mode === "generate";
   const rows = gen ? attendeeRows().filter(r => r.include) : F.uploads.filter(r => r.include && r.status !== "error" && r.status !== "reading");
   F.issuing = { done: 0, total: rows.length, phase: "Preparing" }; render();
@@ -2083,7 +2261,7 @@ async function issueNow() {
     ss.id = await store.saveSession(body); result.sessionId = ss.id;
     const meta = { sessionId: ss.id, eventTitle: body.title, eventDate: ss.date, cpdHours: Number(ss.hours) || 0, eventKind: ss.kind, cpdType: ss.cpdType || "" };
     let ids = {};
-    if (gen) {
+    if (gen && rows.length) {
       const r = await store.importAdvisers(rows.map(x => ({ email: x.email, name: x.name, firm: x.firm })), { noRefresh: true });
       ids = r.ids || {}; result.created = r.added || 0;
     }
@@ -2109,9 +2287,13 @@ async function issueNow() {
     }
     if (store.afterBatch) await store.afterBatch();
   } catch (e) { result.failed.unshift(e.message || "The session couldn't be saved."); }
-  F.issuing = null; F.result = result; render(); window.scrollTo(0, 0);
-  const h = document.getElementById("h-res"); if (h) { h.setAttribute("tabindex", "-1"); h.focus(); }
-  announce(`${plural(result.issued.length, "certificate")} issued.`); toast(`${plural(result.issued.length, "certificate")} issued`, "ok");
+  F.issuing = null;
+  if (!result.sessionId) { render(); toast(result.failed[0] || "The session couldn't be saved. Try again.", "err"); return; }
+  const n = result.issued.length;
+  const text = wasNew ? (n ? `Session created and ${plural(n, "certificate")} issued.` : rows.length ? "Session created." : "Session created. Add attendees below to issue their certificates.") : `${plural(n, "certificate")} issued.`;
+  S.notice = { sessionId: result.sessionId, kind: result.failed.length ? "warn" : "ok", text, created: result.created, failed: result.failed, queued: result.queued };
+  openSession(result.sessionId, { keepNotice: true });
+  toast(n ? `${plural(n, "certificate")} issued` : "Session created", "ok");
 }
 function startFlow(session, step = 1) {
   S.flow = newFlow(session ? { ...newSession(), ...session } : null);
@@ -2136,7 +2318,23 @@ document.addEventListener("click", async (e) => {
     switch (a) {
       case "go": go(t.dataset.route); break;
       case "issue-new": startFlow(null); break;
-      case "issue-more": { const st = sessionById(id); if (st) startFlow(st, 2); break; }
+      case "issue-more": case "open-session": openSession(id); break;
+      case "edit-session": { const st = sessionById(S.sessionId); if (!st) break; S.flow = newFlow({ ...newSession(), ...st }); S.flow.edit = true; S.preview = { node: null, error: "" }; go("issue"); schedulePreview(0); break; }
+      case "save-edit": await saveEdit(t); break;
+      case "skip-attendees": S.flow.attendees = null; S.flow.uploads = []; S.flow.mode = "generate"; setStep(3); break;
+      case "mode-btn": S.flow.mode = t.dataset.v; S.flow.errors = {}; render(); break;
+      case "sp-upload-pdfs": { const st = sessionById(S.sessionId); if (!st) break; startFlow(st, 2); S.flow.mode = "upload"; render(); break; }
+      case "sp-csv-cancel": S.sp.csv = null; render(); $("#sp-name")?.focus(); break;
+      case "sp-zip": { const st = sessionById(S.sessionId); await downloadZip(store.certs().filter(c => c.sessionId === S.sessionId && c.adviserId), safeFile(`CPD certificates - ${st ? st.title : "session"}`) + ".zip", false); break; }
+      case "sp-csv-issue": {
+        const st = sessionById(S.sessionId); if (!st || S.sp.busy) break;
+        const todo = spRows(st, S.sp.csv).filter(r => r.status !== "issued");
+        S.sp.busy = { done: 0, total: todo.length }; render();
+        const res = await issueToPeople(st, todo, () => { S.sp.busy.done++; const el = $("#sp-progress"); if (el) el.textContent = `Issuing ${S.sp.busy.done} of ${S.sp.busy.total}. Keep this page open.`; });
+        S.sp = { csv: null, busy: false };
+        S.notice = { sessionId: st.id, kind: res.failed.length ? "warn" : "ok", text: `${plural(res.issued.length, "certificate")} issued.`, created: res.created, failed: res.failed };
+        render(); $("#sp-notice")?.focus(); toast(`${plural(res.issued.length, "certificate")} issued`, "ok"); break;
+      }
       case "sess-del": { const k = t.dataset.key; S.sessDel = S.sessDel && S.sessDel.key === k ? null : { key: k, orphans: true, busy: false }; render(); document.querySelector('[data-action="sess-del-confirm"]')?.focus(); break; }
       case "sess-del-cancel": { const k = S.sessDel && S.sessDel.key; S.sessDel = null; render(); document.querySelector(`[data-action="sess-del"][data-key="${CSS.escape(k || "")}"]`)?.focus(); break; }
       case "sess-del-confirm": await deleteSessionGroup(t.dataset.key); break;
@@ -2197,6 +2395,8 @@ document.addEventListener("click", async (e) => {
 });
 document.addEventListener("change", async (e) => {
   const t = e.target, F = S.flow;
+  if (t.id === "sp-csv-input") { const f = t.files[0]; t.value = ""; if (f) { S.sp.csv = { fileName: f.name, ...readPeopleCSV(await f.text()) }; render(); $("#sp-bulk")?.scrollIntoView({ block: "nearest" }); } return; }
+  if (t.dataset.action === "reissue-toggle") { S.flow.reissue = t.checked; return; }
   if (t.id === "att-input") { const f = t.files[0]; t.value = ""; return handleAttendeeCSV(f); }
   if (t.id === "cert-input") { const f = [...t.files]; t.value = ""; return handleUploads(f); }
   if (t.id === "backup-input") { const f = t.files[0]; t.value = ""; if (f) await importBackup(f); return; }
@@ -2233,6 +2433,23 @@ document.addEventListener("submit", async (e) => {
   const form = e.target, f = form.dataset.form; if (!f) return; e.preventDefault();
   const btn = form.querySelector('button[type="submit"]'); if (btn && btn.dataset.busy) return;
   const L = S.login;
+  if (f === "add-attendee") {
+    const ss = sessionById(S.sessionId); if (!ss) return;
+    const nameI = $("#sp-name"), emailI = $("#sp-email"), firmI = $("#sp-firm"); setFormError(nameI, ""); setFormError(emailI, "");
+    const name = nameI.value.replace(/\s+/g, " ").trim(), email = normEmail(emailI.value);
+    if (!name) return setFormError(nameI, "Enter the attendee's full name.");
+    if (!validEmail(email)) return setFormError(emailI, "Enter a valid email address, like name@theirfirm.co.uk.");
+    const ex = store.advisers().find(a => normEmail(a.email) === email);
+    if (ex && store.certs().some(c => c.adviserId === ex.id && c.sessionId === ss.id)) return setFormError(emailI, `${ex.name} already has a certificate for this session.`);
+    setBusy(btn, true);
+    try {
+      const res = await issueToPeople(ss, [{ name, email, firm: firmI.value.trim() }]);
+      if (res.failed.length) throw new Error(res.failed[0].replace(/^[^:]+: /, ""));
+      S.notice = { sessionId: ss.id, kind: "ok", text: `Certificate issued to ${name}.`, created: res.created };
+      render(); $("#sp-name")?.focus(); toast(`Certificate issued to ${name}`, "ok"); announce(`Certificate issued to ${name}.`);
+    } catch (err) { setBusy(btn, false); setFormError(emailI, err.message || "The certificate couldn't be issued. Try again."); }
+    return;
+  }
   if (f === "admin-login") {
     const pw = $("#admin-pw"); setFormError(pw, "");
     if (!pw.value) return setFormError(pw, "Enter the admin password.");
@@ -2280,6 +2497,7 @@ async function signedIn(adviser) {
   const files = e.dataTransfer.files, k = z.dataset.drop;
   if (k === "att") handleAttendeeCSV(files[0]);
   else if (k === "certs") handleUploads(files);
+  else if (k === "sp-csv" && files[0]) files[0].text().then(tx => { S.sp.csv = { fileName: files[0].name, ...readPeopleCSV(tx) }; render(); });
   else if (k === "dir" && files[0]) files[0].text().then(tx => { S.dir.csv = { fileName: files[0].name, ...readPeopleCSV(tx) }; render(); });
   else if (k === "tpl" && files[0]) { S.flow.templateFile = files[0]; render(); schedulePreview(0); }
 }));
