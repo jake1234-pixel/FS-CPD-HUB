@@ -89,6 +89,32 @@ async function sendCode(email, code) {
     text: `Your sign-in code is ${code}. It expires in 10 minutes.\n\nIf you did not ask for this, you can ignore this email.` });
 }
 
+
+// ---------- events ----------
+const EVENT_TYPES = ["online", "in-person", "community"];
+const EV_FILE_TYPES = new Set(["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "text/csv", "image/png", "image/jpeg", "image/webp", "image/gif"]);
+const INLINE_TYPES = new Set(["application/pdf", "image/png", "image/jpeg", "image/webp", "image/gif"]);
+const fileRefs = (list) => (Array.isArray(list) ? list : []).slice(0, 30)
+  .filter(f => f && /^[a-f0-9]{24}$/.test(f.id || ""))
+  .map(f => ({ id: f.id, name: clip(f.name, 200) || "file", type: EV_FILE_TYPES.has(f.type) ? f.type : "application/octet-stream", size: Number(f.size) || 0 }));
+function cleanEvent(b) {
+  const t = (k, n) => clip(b[k], n).trim();
+  const r = b.rsvp || {};
+  return {
+    title: t("title", 160), type: EVENT_TYPES.includes(b.type) ? b.type : "online",
+    date: /^\d{4}-\d{2}-\d{2}$/.test(b.date || "") ? b.date : "", startTime: /^\d{2}:\d{2}$/.test(b.startTime || "") ? b.startTime : "", endTime: /^\d{2}:\d{2}$/.test(b.endTime || "") ? b.endTime : "",
+    location: t("location", 160), hosts: t("hosts", 160), cpdHours: b.cpdHours === "" || b.cpdHours == null ? "" : String(Math.max(0, Math.min(40, Number(b.cpdHours) || 0))),
+    summary: t("summary", 200), description: clip(b.description, 6000),
+    images: fileRefs(b.images).filter(f => f.type.startsWith("image/")), files: fileRefs(b.files),
+    rsvp: { mode: r.mode === "hubspot" ? "hubspot" : "none", portalId: /^\d{1,12}$/.test(r.portalId || "") ? r.portalId : "", formId: /^[0-9a-f-]{20,40}$/i.test(r.formId || "") ? r.formId : "",
+      region: /^[a-z]{2}\d$/.test(r.region || "") ? r.region : "eu1", style: r.style === "frame" ? "frame" : "legacy" },
+    status: b.status === "draft" ? "draft" : "published",
+  };
+}
+const eventUses = (ev, id) => [...(ev.images || []), ...(ev.files || [])].some(f => f.id === id);
+
 // ---------- routes ----------
 export default async (req, context) => {
   const problem = configProblem(); if (problem) return fail(500, problem);
@@ -153,6 +179,22 @@ export default async (req, context) => {
       const f = await files().get("cert/" + c.id, { type: "arrayBuffer" });
       if (!f) return fail(404, "Certificate file not found.");
       return new Response(f, { headers: { "Content-Type": c.contentType, "Content-Disposition": `inline; filename="${c.fileName.replace(/[^\w.\- ]+/g, "_")}"`, "Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff" } });
+    }
+
+    if (path === "/events" && m === "GET") {
+      if (!sess) return fail(401, "Please sign in.");
+      const events = (await read("events")).filter(e => isAdmin || e.status !== "draft");
+      return json({ events: events.sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.startTime).localeCompare(String(b.startTime))) });
+    }
+    if (seg[0] === "event-files" && seg[1] && m === "GET") {
+      if (!sess) return fail(401, "Please sign in.");
+      const events = await read("events");
+      const ev = events.find(e => eventUses(e, seg[1]) && (isAdmin || e.status !== "draft"));
+      if (!ev && !isAdmin) return fail(404, "File not found.");
+      const r = await files().getWithMetadata("ev/" + seg[1], { type: "arrayBuffer" });
+      if (!r) return fail(404, "File not found.");
+      const type = r.metadata.type || "application/octet-stream", name = String(r.metadata.name || "file").replace(/[^\w.\- ]+/g, "_");
+      return new Response(r.data, { headers: { "Content-Type": type, "Content-Disposition": `${INLINE_TYPES.has(type) ? "inline" : "attachment"}; filename="${name}"`, "Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff" } });
     }
 
     // ----- admin -----
@@ -242,6 +284,40 @@ export default async (req, context) => {
       await Promise.all(removed.map(id => files().delete("cert/" + id)));
       if (tpl) await files().delete("tpl/" + tpl);
       return json({ ok: true, deletedCertificates: removed.length });
+    }
+
+    if (path === "/admin/events" && m === "GET") return json({ events: await read("events") });
+    if (path === "/admin/events" && m === "POST") {
+      const b = await body(), d = cleanEvent(b);
+      if (!d.title) return fail(400, "Event title is required.");
+      if (!d.date) return fail(400, "Event date is required.");
+      const id = await update("events", events => {
+        const ex = b.id && events.find(e => e.id === b.id);
+        if (ex) { Object.assign(ex, d, { updatedAt: new Date().toISOString() }); return ex.id; }
+        const e = { id: newId(), ...d, createdAt: new Date().toISOString() }; events.push(e); return e.id;
+      });
+      return json({ id });
+    }
+    if (seg[0] === "admin" && seg[1] === "events" && seg[2] && m === "DELETE") {
+      let gone = null;
+      await update("events", events => { const i = events.findIndex(e => e.id === seg[2]); if (i >= 0) gone = events.splice(i, 1)[0]; });
+      if (gone) await Promise.all([...(gone.images || []), ...(gone.files || [])].map(f => files().delete("ev/" + f.id)));
+      return json({ ok: true });
+    }
+    if (path === "/admin/event-files" && m === "POST") {
+      const type = (req.headers.get("content-type") || "").split(";")[0].trim();
+      if (!EV_FILE_TYPES.has(type)) return fail(400, "Upload a PDF, Word, PowerPoint, Excel or image file.");
+      const buf = Buffer.from(await req.arrayBuffer());
+      if (!buf.length) return fail(400, "The file is empty.");
+      if (buf.length > MAX_UPLOAD) return fail(413, "That file is too large (5.5 MB max).");
+      const id = newId(), name = clip(url.searchParams.get("name") || "file", 200);
+      await files().set("ev/" + id, buf, { metadata: { type, name } });
+      return json({ id, name, type, size: buf.length });
+    }
+    if (seg[0] === "admin" && seg[1] === "event-files" && seg[2] && m === "DELETE") {
+      if ((await read("events")).some(e => eventUses(e, seg[2]))) return json({ ok: true, kept: true });
+      await files().delete("ev/" + seg[2]);
+      return json({ ok: true });
     }
 
     if (path === "/admin/templates" && m === "POST") {
