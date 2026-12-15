@@ -124,7 +124,7 @@ label.btn[aria-disabled="true"] { opacity: .4; pointer-events: none; }
 .req { color: var(--red-ink); }
 .help { font-size: 12.5px; color: var(--muted); }
 .error-text { font-size: 12.5px; color: var(--err); font-weight: 600; display: flex; gap: 6px; align-items: center; }
-input[type=text], input[type=email], input[type=date], input[type=number], input[type=password], input[type=search], select, textarea {
+input[type=text], input[type=email], input[type=date], input[type=time], input:not([type]), input[type=number], input[type=password], input[type=search], select, textarea {
   background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 9px 11px; font-size: 15px; width: 100%; min-width: 0; color: var(--ink); }
 textarea { resize: vertical; line-height: 1.5; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; border-color: var(--ink); }
@@ -538,7 +538,7 @@ button.metric:hover { border-color: var(--ink); }
 .btn-danger.armed { background: var(--red); color: #fff; border-color: var(--red); }
 
 /* forms */
-input[type=text], input[type=email], input[type=date], input[type=number], input[type=password], input[type=search], select, textarea { border: 1px solid var(--muted); border-radius: var(--r); padding: 10px 12px; font-size: 16px; }
+input[type=text], input[type=email], input[type=date], input[type=time], input:not([type]), input[type=number], input[type=password], input[type=search], select, textarea { border: 1px solid var(--muted); border-radius: var(--r); padding: 10px 12px; font-size: 16px; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 2px var(--lime), 0 0 0 3px var(--ink); }
 .field > span:first-child, .field legend { font-size: 14px; font-weight: 500; }
 .req { color: var(--red); }
@@ -647,13 +647,121 @@ footer { background: var(--ink); color: var(--soft); border-top: 0; }
 .add-form .btn { align-self: start; margin-top: 27px; }
 .add-bulk { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
 .bulk-preview { display: grid; gap: 12px; }
-.head-actions { flex-wrap: nowrap; } @media (max-width: 560px) { .head-actions { flex-wrap: wrap; } table.stack td.hide-empty { display: none; } }
+.page-head > .head-actions { display: flex; flex-wrap: nowrap; gap: 8px; } @media (max-width: 560px) { .page-head > .head-actions { flex-wrap: wrap; } table.stack td.hide-empty { display: none; } }
 .empty.flat { border: 0; border-radius: 0; }
 .delete-panel { border-color: var(--red); }
 .reissue { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
 @media (max-width: 1100px) { .add-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .add-form .btn { grid-column: 1 / -1; margin-top: 0; width: 100%; } }
 @media (max-width: 1000px) { .session-grid { grid-template-columns: minmax(0, 1fr); } .session-side { position: static; } }
 @media (max-width: 560px) { .add-form { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- events ---------- */
+.ev-toolbar, .ev-grid, .ev-detail { min-width: 0; }
+.ev-tabs { min-width: 0; max-width: 100%; }
+.ev-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.ev-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.ev-tabs button { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 14px; cursor: pointer; }
+.ev-tabs button:hover { border-color: var(--ink); }
+.ev-tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ev-tabs .n { font-size: 12px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--bg); color: var(--muted); display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
+.ev-tabs button[aria-pressed="true"] .n { background: var(--lime); color: var(--ink); }
+.ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.ev-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; display: grid; grid-template-rows: auto 1fr; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.ev-card:hover { border-color: var(--ink); box-shadow: 0 8px 24px rgba(12,17,28,.08); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .ev-card:hover { transform: translateY(-2px); } }
+.ev-card:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ev-card.past .ev-media img, .ev-card.past .ev-ph { filter: grayscale(.7); opacity: .85; }
+.ev-media { position: relative; aspect-ratio: 16 / 9; background: var(--ink); overflow: hidden; }
+.ev-media img, .ev-ph { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ev-ph, .ev-hero-ph { display: grid; place-items: center; background: radial-gradient(120% 120% at 100% 0%, var(--navy-2) 0%, var(--ink) 60%); color: var(--lime); }
+.ev-ph .icon { width: 44px; height: 44px; }
+.ev-type { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--lime); color: var(--ink); font-size: 12px; font-weight: 700; }
+.ev-date { position: absolute; right: 12px; top: 12px; display: grid; justify-items: center; min-width: 48px; padding: 6px 8px 5px; border-radius: 10px; background: #fff; color: var(--ink); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; line-height: 1.1; }
+.ev-date b { font-family: var(--display); font-weight: 500; font-size: 22px; letter-spacing: 0; }
+.ev-imgs { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: rgba(12,17,28,.75); color: #fff; font-size: 12px; font-weight: 600; }
+.ev-body { padding: 18px 20px 20px; display: grid; gap: 8px; align-content: start; }
+.ev-when { font-size: 13px; font-weight: 600; color: var(--teal); }
+.ev-body h3 { font-family: var(--display); font-weight: 500; font-size: 20px; line-height: 1.25; }
+.ev-link { all: unset; cursor: pointer; }
+.ev-link::after { content: ""; position: absolute; inset: 0; }
+.ev-sum { color: var(--muted); font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ev-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.ev-meta span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.ev-admin { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.ev-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 10px; }
+
+.ev-detail { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "media side" "main side"; gap: 28px 32px; align-items: start; }
+.ev-media-col { grid-area: media; min-width: 0; }
+.ev-side { grid-area: side; display: grid; gap: 16px; position: sticky; top: calc(84px + env(safe-area-inset-top, 0px)); }
+.ev-main { grid-area: main; display: grid; gap: 28px; min-width: 0; }
+.ev-lead { font-size: 19px; line-height: 1.5; }
+.ev-section { display: grid; gap: 12px; }
+.prose { display: grid; gap: 12px; max-width: 70ch; }
+.carousel { position: relative; border-radius: var(--r-card); overflow: hidden; background: var(--ink); }
+.car-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.car-track::-webkit-scrollbar { display: none; }
+.car-track:focus-visible { outline: 3px solid var(--lime); outline-offset: -3px; }
+.car-slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; aspect-ratio: 16 / 9; }
+.car-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.car-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+.car-btn:hover { background: var(--lime); }
+.car-btn .icon { width: 18px; height: 18px; }
+.car-btn.prev { left: 14px; } .car-btn.next { right: 14px; }
+.car-dots { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px 8px; border-radius: 999px; background: rgba(12,17,28,.55); }
+.car-dots button { width: 22px; height: 22px; border: 0; background: none; cursor: pointer; padding: 0; display: grid; place-items: center; }
+.car-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.55); transition: width .2s, background .2s; }
+.car-dots button[aria-current]::before { width: 18px; border-radius: 4px; background: var(--lime); }
+.car-count { position: absolute; right: 14px; bottom: 16px; padding: 2px 8px; border-radius: 999px; background: rgba(12,17,28,.7); color: #fff; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ev-hero-ph { aspect-ratio: 21 / 9; border-radius: var(--r-card); }
+.ev-hero-ph .icon { width: 56px; height: 56px; }
+.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.facts li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+.facts li > .icon { width: 36px; height: 36px; padding: 9px; border-radius: 10px; background: var(--bg); color: var(--teal); }
+.facts div { display: grid; gap: 1px; min-width: 0; padding-top: 1px; }
+.facts b { font-weight: 600; }
+.facts span { font-size: 14px; color: var(--muted); }
+.ev-rsvp { border-color: var(--ink); }
+.hs-note { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 14px; border-radius: 10px; background: var(--bg); font-size: 14px; color: var(--muted); }
+.hs-host { min-height: 120px; }
+.ev-files { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.ev-files li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; }
+.ev-files li + li { border-top: 1px solid var(--line); }
+.ev-files li > .icon { width: 22px; height: 22px; color: var(--teal); }
+.ev-files div { display: grid; min-width: 0; }
+.ev-files b { font-weight: 600; overflow-wrap: anywhere; }
+.ev-files span { font-size: 13px; color: var(--muted); }
+
+.ev-form { display: grid; gap: 20px; max-width: 860px; }
+.choice legend.field-label { font-weight: 600; font-size: 14px; margin-bottom: 8px; padding: 0; }
+.choice.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choice label { align-items: center; }
+.choice-title { font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+.choice-desc { grid-column: 2; color: var(--muted); font-size: 14px; }
+.choice.three label .choice-title .icon { color: var(--teal); }
+.rsvp-fields { display: grid; gap: 16px; }
+.rsvp-fields .fields { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.thumbs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.thumb { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--ink); aspect-ratio: 16 / 10; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover-tag { position: absolute; left: 8px; top: 8px; background: var(--lime); color: var(--ink); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.thumb-actions { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 4px; }
+.thumb-actions .btn { background: #fff; }
+.ev-form-actions { position: sticky; bottom: 0; background: var(--bg); padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); z-index: 5; }
+@media (max-width: 1000px) {
+  .ev-detail { grid-template-columns: minmax(0, 1fr); grid-template-areas: "media" "side" "main"; }
+  .ev-side { position: static; }
+}
+@media (max-width: 640px) {
+  .ev-toolbar { align-items: stretch; flex-direction: column; }
+  .ev-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px 2px; max-width: none; width: calc(100% + 40px); }
+  .ev-tabs button { flex: none; }
+  .ev-toolbar .seg { align-self: flex-start; }
+  .ev-grid { grid-template-columns: minmax(0, 1fr); }
+  .choice.three { grid-template-columns: minmax(0, 1fr); }
+  .rsvp-fields .fields { grid-template-columns: minmax(0, 1fr); }
+  .car-btn { width: 36px; height: 36px; } .car-btn.prev { left: 8px; } .car-btn.next { right: 8px; }
+  .ev-files li { grid-template-columns: auto 1fr; } .ev-files li .btn { grid-column: 1 / -1; justify-self: start; }
+}
 </style>
 
 <div id="app"></div>
@@ -668,7 +776,7 @@ footer { background: var(--ink); color: var(--soft); border-top: 0; }
 (() => {
 "use strict";
 const HUB_MODE = "server"; // "artifact" (claude.ai internal) or "server" (deployable)
-const ICONS = {"cloud-arrow-up":"<path fill-rule=\"evenodd\" d=\"M7.646 5.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 6.707V10.5a.5.5 0 0 1-1 0V6.707L6.354 7.854a.5.5 0 1 1-.708-.708z\"/><path d=\"M4.406 3.342A5.53 5.53 0 0 1 8 2c2.69 0 4.923 2 5.166 4.579C14.758 6.804 16 8.137 16 9.773 16 11.569 14.502 13 12.687 13H3.781C1.708 13 0 11.366 0 9.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383m.653.757c-.757.653-1.153 1.44-1.153 2.056v.448l-.445.049C2.064 6.805 1 7.952 1 9.318 1 10.785 2.23 12 3.781 12h8.906C13.98 12 15 10.988 15 9.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 4.825 10.328 3 8 3a4.53 4.53 0 0 0-2.941 1.1z\"/>","download":"<path d=\"M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5\"/><path d=\"M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z\"/>","file-earmark-pdf":"<path d=\"M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z\"/><path d=\"M4.603 14.087a.8.8 0 0 1-.438-.42c-.195-.388-.13-.776.08-1.102.198-.307.526-.568.897-.787a7.7 7.7 0 0 1 1.482-.645 20 20 0 0 0 1.062-2.227 7.3 7.3 0 0 1-.43-1.295c-.086-.4-.119-.796-.046-1.136.075-.354.274-.672.65-.823.192-.077.4-.12.602-.077a.7.7 0 0 1 .477.365c.088.164.12.356.127.538.007.188-.012.396-.047.614-.084.51-.27 1.134-.52 1.794a11 11 0 0 0 .98 1.686 5.8 5.8 0 0 1 1.334.05c.364.066.734.195.96.465.12.144.193.32.2.518.007.192-.047.382-.138.563a1.04 1.04 0 0 1-.354.416.86.86 0 0 1-.51.138c-.331-.014-.654-.196-.933-.417a5.7 5.7 0 0 1-.911-.95 11.7 11.7 0 0 0-1.997.406 11.3 11.3 0 0 1-1.02 1.51c-.292.35-.609.656-.927.787a.8.8 0 0 1-.58.029m1.379-1.901q-.25.115-.459.238c-.328.194-.541.383-.647.547-.094.145-.096.25-.04.361q.016.032.026.044l.035-.012c.137-.056.355-.235.635-.572a8 8 0 0 0 .45-.606m1.64-1.33a13 13 0 0 1 1.01-.193 12 12 0 0 1-.51-.858 21 21 0 0 1-.5 1.05zm2.446.45q.226.245.435.41c.24.19.407.253.498.256a.1.1 0 0 0 .07-.015.3.3 0 0 0 .094-.125.44.44 0 0 0 .059-.2.1.1 0 0 0-.026-.063c-.052-.062-.2-.152-.518-.209a4 4 0 0 0-.612-.053zM8.078 7.8a7 7 0 0 0 .2-.828q.046-.282.038-.465a.6.6 0 0 0-.032-.198.5.5 0 0 0-.145.04c-.087.035-.158.106-.196.283-.04.192-.03.469.046.822q.036.167.09.346z\"/>","person":"<path d=\"M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z\"/>","people":"<path d=\"M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1zm-7.978-1L7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002-.014.002zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6.936 9.28a6 6 0 0 0-1.23-.247A7 7 0 0 0 5 9c-4 0-5 3-5 4q0 1 1 1h4.216A2.24 2.24 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816M4.92 10A5.5 5.5 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0m3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4\"/>","search":"<path d=\"M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0\"/>","box-arrow-right":"<path fill-rule=\"evenodd\" d=\"M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z\"/><path fill-rule=\"evenodd\" d=\"M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z\"/>","trash3":"<path d=\"M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5\"/>","check-circle":"<path d=\"M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16\"/><path d=\"m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05\"/>","exclamation-triangle":"<path d=\"M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06.1.1 0 0 1-.066.017H1.146a.1.1 0 0 1-.066-.017.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L7.884 2.073a.15.15 0 0 1 .054-.057m1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z\"/><path d=\"M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z\"/>","question-circle":"<path d=\"M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16\"/><path d=\"M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286m1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94\"/>","arrow-right":"<path fill-rule=\"evenodd\" d=\"M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8\"/>","envelope":"<path d=\"M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z\"/>","file-earmark-spreadsheet":"<path d=\"M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V9H3V2a1 1 0 0 1 1-1h5.5zM3 12v-2h2v2zm0 1h2v2H4a1 1 0 0 1-1-1zm3 2v-2h3v2zm4 0v-2h3v1a1 1 0 0 1-1 1zm3-3h-3v-2h3zm-7 0v-2h3v2z\"/>","x-lg":"<path d=\"M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z\"/>","award":"<path d=\"M9.669.864 8 0 6.331.864l-1.858.282-.842 1.68-1.337 1.32L2.6 6l-.306 1.854 1.337 1.32.842 1.68 1.858.282L8 12l1.669-.864 1.858-.282.842-1.68 1.337-1.32L13.4 6l.306-1.854-1.337-1.32-.842-1.68zm1.196 1.193.684 1.365 1.086 1.072L12.387 6l.248 1.506-1.086 1.072-.684 1.365-1.51.229L8 10.874l-1.355-.702-1.51-.229-.684-1.365-1.086-1.072L3.614 6l-.25-1.506 1.087-1.072.684-1.365 1.51-.229L8 1.126l1.356.702z\"/><path d=\"M4 11.794V16l4-1 4 1v-4.206l-2.018.306L8 13.126 6.018 12.1z\"/>","calendar3":"<path d=\"M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2M1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0-1-.384-1-.857z\"/><path d=\"M6.5 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2\"/>","clock":"<path d=\"M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z\"/><path d=\"M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0\"/>","eye":"<path d=\"M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z\"/><path d=\"M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0\"/>","arrow-left":"<path fill-rule=\"evenodd\" d=\"M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8\"/>","chevron-down":"<path fill-rule=\"evenodd\" d=\"M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708\"/>","plus-lg":"<path fill-rule=\"evenodd\" d=\"M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2\"/>","info-circle":"<path d=\"M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16\"/><path d=\"m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0\"/>","x-circle":"<path d=\"M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16\"/><path d=\"M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708\"/>","check2":"<path d=\"M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0\"/>","check-circle-fill":"<path d=\"M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z\"/>","exclamation-circle":"<path d=\"M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16\"/><path d=\"M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z\"/>","file-earmark-arrow-up":"<path d=\"M8.5 11.5a.5.5 0 0 1-1 0V7.707L6.354 8.854a.5.5 0 1 1-.708-.708l2-2a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 7.707z\"/><path d=\"M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z\"/>","inbox":"<path d=\"M4.98 4a.5.5 0 0 0-.39.188L1.54 8H6a.5.5 0 0 1 .5.5 1.5 1.5 0 1 0 3 0A.5.5 0 0 1 10 8h4.46l-3.05-3.812A.5.5 0 0 0 11.02 4zm9.954 5H10.45a2.5 2.5 0 0 1-4.9 0H1.066l.32 2.562a.5.5 0 0 0 .497.438h12.234a.5.5 0 0 0 .496-.438zM3.809 3.563A1.5 1.5 0 0 1 4.981 3h6.038a1.5 1.5 0 0 1 1.172.563l3.7 4.625a.5.5 0 0 1 .105.374l-.39 3.124A1.5 1.5 0 0 1 14.117 13H1.883a1.5 1.5 0 0 1-1.489-1.314l-.39-3.124a.5.5 0 0 1 .106-.374z\"/>","person-check":"<path d=\"M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m1.679-4.493-1.335 2.226a.75.75 0 0 1-1.174.144l-.774-.773a.5.5 0 0 1 .708-.708l.547.548 1.17-1.951a.5.5 0 1 1 .858.514M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4\"/><path d=\"M8.256 14a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z\"/>"};
+const ICONS = {"cloud-arrow-up":"<path fill-rule=\"evenodd\" d=\"M7.646 5.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 6.707V10.5a.5.5 0 0 1-1 0V6.707L6.354 7.854a.5.5 0 1 1-.708-.708z\"/><path d=\"M4.406 3.342A5.53 5.53 0 0 1 8 2c2.69 0 4.923 2 5.166 4.579C14.758 6.804 16 8.137 16 9.773 16 11.569 14.502 13 12.687 13H3.781C1.708 13 0 11.366 0 9.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383m.653.757c-.757.653-1.153 1.44-1.153 2.056v.448l-.445.049C2.064 6.805 1 7.952 1 9.318 1 10.785 2.23 12 3.781 12h8.906C13.98 12 15 10.988 15 9.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 4.825 10.328 3 8 3a4.53 4.53 0 0 0-2.941 1.1z\"/>","download":"<path d=\"M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5\"/><path d=\"M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z\"/>","file-earmark-pdf":"<path d=\"M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z\"/><path d=\"M4.603 14.087a.8.8 0 0 1-.438-.42c-.195-.388-.13-.776.08-1.102.198-.307.526-.568.897-.787a7.7 7.7 0 0 1 1.482-.645 20 20 0 0 0 1.062-2.227 7.3 7.3 0 0 1-.43-1.295c-.086-.4-.119-.796-.046-1.136.075-.354.274-.672.65-.823.192-.077.4-.12.602-.077a.7.7 0 0 1 .477.365c.088.164.12.356.127.538.007.188-.012.396-.047.614-.084.51-.27 1.134-.52 1.794a11 11 0 0 0 .98 1.686 5.8 5.8 0 0 1 1.334.05c.364.066.734.195.96.465.12.144.193.32.2.518.007.192-.047.382-.138.563a1.04 1.04 0 0 1-.354.416.86.86 0 0 1-.51.138c-.331-.014-.654-.196-.933-.417a5.7 5.7 0 0 1-.911-.95 11.7 11.7 0 0 0-1.997.406 11.3 11.3 0 0 1-1.02 1.51c-.292.35-.609.656-.927.787a.8.8 0 0 1-.58.029m1.379-1.901q-.25.115-.459.238c-.328.194-.541.383-.647.547-.094.145-.096.25-.04.361q.016.032.026.044l.035-.012c.137-.056.355-.235.635-.572a8 8 0 0 0 .45-.606m1.64-1.33a13 13 0 0 1 1.01-.193 12 12 0 0 1-.51-.858 21 21 0 0 1-.5 1.05zm2.446.45q.226.245.435.41c.24.19.407.253.498.256a.1.1 0 0 0 .07-.015.3.3 0 0 0 .094-.125.44.44 0 0 0 .059-.2.1.1 0 0 0-.026-.063c-.052-.062-.2-.152-.518-.209a4 4 0 0 0-.612-.053zM8.078 7.8a7 7 0 0 0 .2-.828q.046-.282.038-.465a.6.6 0 0 0-.032-.198.5.5 0 0 0-.145.04c-.087.035-.158.106-.196.283-.04.192-.03.469.046.822q.036.167.09.346z\"/>","person":"<path d=\"M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z\"/>","people":"<path d=\"M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1zm-7.978-1L7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002-.014.002zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6.936 9.28a6 6 0 0 0-1.23-.247A7 7 0 0 0 5 9c-4 0-5 3-5 4q0 1 1 1h4.216A2.24 2.24 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816M4.92 10A5.5 5.5 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0m3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4\"/>","search":"<path d=\"M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0\"/>","box-arrow-right":"<path fill-rule=\"evenodd\" d=\"M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z\"/><path fill-rule=\"evenodd\" d=\"M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z\"/>","trash3":"<path d=\"M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5\"/>","check-circle":"<path d=\"M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16\"/><path d=\"m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05\"/>","exclamation-triangle":"<path d=\"M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06.1.1 0 0 1-.066.017H1.146a.1.1 0 0 1-.066-.017.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L7.884 2.073a.15.15 0 0 1 .054-.057m1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z\"/><path d=\"M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z\"/>","question-circle":"<path d=\"M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16\"/><path d=\"M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286m1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94\"/>","arrow-right":"<path fill-rule=\"evenodd\" d=\"M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8\"/>","envelope":"<path d=\"M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z\"/>","file-earmark-spreadsheet":"<path d=\"M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V9H3V2a1 1 0 0 1 1-1h5.5zM3 12v-2h2v2zm0 1h2v2H4a1 1 0 0 1-1-1zm3 2v-2h3v2zm4 0v-2h3v1a1 1 0 0 1-1 1zm3-3h-3v-2h3zm-7 0v-2h3v2z\"/>","x-lg":"<path d=\"M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z\"/>","award":"<path d=\"M9.669.864 8 0 6.331.864l-1.858.282-.842 1.68-1.337 1.32L2.6 6l-.306 1.854 1.337 1.32.842 1.68 1.858.282L8 12l1.669-.864 1.858-.282.842-1.68 1.337-1.32L13.4 6l.306-1.854-1.337-1.32-.842-1.68zm1.196 1.193.684 1.365 1.086 1.072L12.387 6l.248 1.506-1.086 1.072-.684 1.365-1.51.229L8 10.874l-1.355-.702-1.51-.229-.684-1.365-1.086-1.072L3.614 6l-.25-1.506 1.087-1.072.684-1.365 1.51-.229L8 1.126l1.356.702z\"/><path d=\"M4 11.794V16l4-1 4 1v-4.206l-2.018.306L8 13.126 6.018 12.1z\"/>","calendar3":"<path d=\"M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2M1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0-1-.384-1-.857z\"/><path d=\"M6.5 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2m3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2\"/>","clock":"<path d=\"M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z\"/><path d=\"M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0\"/>","eye":"<path d=\"M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z\"/><path d=\"M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0\"/>","arrow-left":"<path fill-rule=\"evenodd\" d=\"M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8\"/>","chevron-down":"<path fill-rule=\"evenodd\" d=\"M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708\"/>","plus-lg":"<path fill-rule=\"evenodd\" d=\"M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2\"/>","info-circle":"<path d=\"M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16\"/><path d=\"m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0\"/>","x-circle":"<path d=\"M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16\"/><path d=\"M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708\"/>","check2":"<path d=\"M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0\"/>","check-circle-fill":"<path d=\"M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z\"/>","exclamation-circle":"<path d=\"M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16\"/><path d=\"M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z\"/>","file-earmark-arrow-up":"<path d=\"M8.5 11.5a.5.5 0 0 1-1 0V7.707L6.354 8.854a.5.5 0 1 1-.708-.708l2-2a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 7.707z\"/><path d=\"M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z\"/>","inbox":"<path d=\"M4.98 4a.5.5 0 0 0-.39.188L1.54 8H6a.5.5 0 0 1 .5.5 1.5 1.5 0 1 0 3 0A.5.5 0 0 1 10 8h4.46l-3.05-3.812A.5.5 0 0 0 11.02 4zm9.954 5H10.45a2.5 2.5 0 0 1-4.9 0H1.066l.32 2.562a.5.5 0 0 0 .497.438h12.234a.5.5 0 0 0 .496-.438zM3.809 3.563A1.5 1.5 0 0 1 4.981 3h6.038a1.5 1.5 0 0 1 1.172.563l3.7 4.625a.5.5 0 0 1 .105.374l-.39 3.124A1.5 1.5 0 0 1 14.117 13H1.883a1.5 1.5 0 0 1-1.489-1.314l-.39-3.124a.5.5 0 0 1 .106-.374z\"/>","person-check":"<path d=\"M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m1.679-4.493-1.335 2.226a.75.75 0 0 1-1.174.144l-.774-.773a.5.5 0 0 1 .708-.708l.547.548 1.17-1.951a.5.5 0 1 1 .858.514M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4\"/><path d=\"M8.256 14a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z\"/>","geo-alt":"<path d=\"M12.166 8.94c-.524 1.062-1.234 2.12-1.96 3.07A32 32 0 0 1 8 14.58a32 32 0 0 1-2.206-2.57c-.726-.95-1.436-2.008-1.96-3.07C3.304 7.867 3 6.862 3 6a5 5 0 0 1 10 0c0 .862-.305 1.867-.834 2.94M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10\"/><path d=\"M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4m0 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6\"/>","chevron-left":"<path fill-rule=\"evenodd\" d=\"M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0\"/>","chevron-right":"<path fill-rule=\"evenodd\" d=\"M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708\"/>","image":"<path d=\"M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0\"/><path d=\"M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z\"/>","paperclip":"<path d=\"M4.5 3a2.5 2.5 0 0 1 5 0v9a1.5 1.5 0 0 1-3 0V5a.5.5 0 0 1 1 0v7a.5.5 0 0 0 1 0V3a1.5 1.5 0 1 0-3 0v9a2.5 2.5 0 0 0 5 0V5a.5.5 0 0 1 1 0v7a3.5 3.5 0 1 1-7 0z\"/>","camera-video":"<path fill-rule=\"evenodd\" d=\"M0 5a2 2 0 0 1 2-2h7.5a2 2 0 0 1 1.983 1.738l3.11-1.382A1 1 0 0 1 16 4.269v7.462a1 1 0 0 1-1.406.913l-3.111-1.382A2 2 0 0 1 9.5 13H2a2 2 0 0 1-2-2zm11.5 5.175 3.5 1.556V4.269l-3.5 1.556zM2 4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h7.5a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z\"/>","pencil":"<path d=\"M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325\"/>","calendar-plus":"<path d=\"M8 7a.5.5 0 0 1 .5.5V9H10a.5.5 0 0 1 0 1H8.5v1.5a.5.5 0 0 1-1 0V10H6a.5.5 0 0 1 0-1h1.5V7.5A.5.5 0 0 1 8 7\"/><path d=\"M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z\"/>","file-earmark":"<path d=\"M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5z\"/>"};
 
 const pdfjsLib = window.pdfjsLib || window["pdfjs-dist/build/pdf"];
 if (pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";
@@ -942,7 +1050,7 @@ function matchCertificate(text, fileName, advisers) {
 // =====================================================================
 function ArtifactStore() {
   let db, assets, downloads, onChange = () => {};
-  const data = { advisers: [], certs: [], sessions: [] };
+  const data = { advisers: [], certs: [], sessions: [], events: [] };
   const ready = { advisers: false, certs: false, sessions: false };
   return {
     mode: "artifact",
@@ -961,12 +1069,33 @@ function ArtifactStore() {
         onChange({});
       }, err => onChange({ error: "Storage error: " + (err && err.message || err && err.code || "unknown") }));
       sub("advisers", "advisers"); sub("certificates", "certs"); sub("sessions", "sessions");
+      db.collection("events").onSnapshot(qs => { data.events = qs.docs.map(d => ({ id: d.id, ...d.data() })); onChange({}); }, () => {});
       return { admin: true, canUpload: !!assets };
     },
     loaded: () => ready.advisers && ready.certs && ready.sessions,
     advisers: () => data.advisers,
     certs: () => data.certs,
     sessions: () => data.sessions,
+    events: () => data.events,
+    async saveEvent(ev) {
+      const { id, ...body } = ev; const eid = id || uid();
+      if (id) await db.doc("events/" + eid).set({ ...body, createdAt: (data.events.find(x => x.id === id) || {}).createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() });
+      else await db.doc("events/" + eid).set({ ...body, createdAt: new Date().toISOString() });
+      return eid;
+    },
+    async deleteEvent(ev) {
+      await db.doc("events/" + ev.id).delete();
+      for (const f of [...(ev.images || []), ...(ev.files || [])]) { try { if (assets) await assets.delete(f.id); } catch (e) {} }
+    },
+    async uploadEventFile(file) {
+      if (!assets) throw new Error("Only editors of this page can upload files.");
+      const up = await assets.upload(file, { type: file.type });
+      return { id: up.id, name: file.name, type: up.contentType || file.type, size: up.sizeBytes || file.size };
+    },
+    async deleteEventFile(id) { if (assets) await assets.delete(id); },
+    eventFileUrl: (id) => "/_blob/" + id,
+    async eventFileBlob(f) { const r = await fetch("/_blob/" + f.id); if (!r.ok) throw new Error("Could not load the file."); return r.blob(); },
+    async adviserEvents() { return data.events.filter(e => e.status !== "draft"); },
     async saveSession(sess) {
       const { id, ...body } = sess; const sid = id || uid();
       if (id) await db.doc("sessions/" + sid).update({ ...body, updatedAt: new Date().toISOString() });
@@ -1026,7 +1155,7 @@ function ArtifactStore() {
 
 function ServerStore() {
   let onChange = () => {};
-  const data = { advisers: [], certs: [], sessions: [] };
+  const data = { advisers: [], certs: [], sessions: [], events: [] };
   let loaded = false;
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { credentials: "same-origin", ...opts, headers: { ...(opts.body && !(opts.body instanceof Blob) ? { "Content-Type": "application/json" } : {}), ...(opts.headers || {}) } });
@@ -1037,7 +1166,9 @@ function ServerStore() {
   };
   const refresh = async () => {
     const [a, c, s] = await Promise.all([api("/api/admin/advisers"), api("/api/admin/certificates"), api("/api/admin/sessions")]);
-    data.advisers = a.advisers; data.certs = c.certificates; data.sessions = s.sessions; loaded = true; onChange({});
+    data.advisers = a.advisers; data.certs = c.certificates; data.sessions = s.sessions;
+    try { data.events = (await api("/api/admin/events")).events; } catch (e) { data.events = []; }
+    loaded = true; onChange({});
   };
   const store = {
     mode: "server",
@@ -1056,6 +1187,14 @@ function ServerStore() {
     advisers: () => data.advisers,
     certs: () => data.certs,
     sessions: () => data.sessions,
+    events: () => data.events,
+    async saveEvent(ev) { const r = await api("/api/admin/events", { method: "POST", body: JSON.stringify(ev) }); await refresh(); return r.id; },
+    async deleteEvent(ev) { await api("/api/admin/events/" + ev.id, { method: "DELETE" }); await refresh(); },
+    async uploadEventFile(file) { return api("/api/admin/event-files?name=" + encodeURIComponent(file.name), { method: "POST", body: file, headers: { "Content-Type": file.type } }); },
+    async deleteEventFile(id) { await api("/api/admin/event-files/" + id, { method: "DELETE" }); },
+    eventFileUrl: (id) => "/api/event-files/" + id,
+    async eventFileBlob(f) { const r = await fetch("/api/event-files/" + f.id, { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not load the file."); return r.blob(); },
+    async adviserEvents() { return (await api("/api/events")).events; },
     async saveSession(sess) { const r = await api("/api/admin/sessions", { method: "POST", body: JSON.stringify(sess) }); await refresh(); return r.id; },
     async uploadTemplate(file) { const r = await api("/api/admin/templates", { method: "POST", body: file, headers: { "Content-Type": file.type || "application/pdf" } }); return r; },
     async templateBlob(sess) { const r = await fetch("/api/admin/templates/" + sess.templateFileId, { credentials: "same-origin" }); if (!r.ok) throw new Error("Could not load the certificate template."); return r.blob(); },
@@ -1235,6 +1374,9 @@ const S = {
   adviser: null, adviserCerts: [],
   login: { step: "email", email: "", error: "", busy: false },
   adminLoginError: "",
+  ev: { filter: "all", when: "upcoming", openId: "", del: null },   // events: browse filters, open event, delete confirm
+  evf: null,                                                        // event being created or edited
+  advTab: "certs", advEventId: "", advEvents: [],                  // adviser: Certificates or Events tab, open event, visible events
 };
 
 const adviserById = () => new Map(store.advisers().map(a => [a.id, a]));
@@ -1293,7 +1435,7 @@ function render() {
   app.innerHTML = html + (html.startsWith('<div class="signin"') ? "" : footer());
   if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus({ preventScroll: true }); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
   window.scrollTo(0, scrollY);
-  attachPreview();
+  attachPreview(); attachHubspot();
 }
 function go(route, opts = {}) {
   S.view = "admin"; S.route = route; S.armed = null; if (!opts.keepNotice) S.notice = null; render();
@@ -1312,17 +1454,18 @@ function adminShell() {
   if (S.boot === "error") return `<header class="topbar"><div class="wrap">${brand()}</div></header><main><div class="wrap">${msg("err", `<strong>The hub could not load.</strong><span>${esc(S.bootError)}</span>`)}</div></main>`;
   if (HUB_MODE === "server" && !S.isAdmin) return adminSignIn();
   const un = unassignedCerts().length;
-  const tab = (r, label, extra = "") => `<button type="button" data-action="go" data-route="${r}" ${S.route === r || (r === "overview" && ["issue", "assign", "session"].includes(S.route)) ? 'aria-current="page"' : ""}>${label}${extra}</button>`;
+  const tab = (r, label, extra = "") => `<button type="button" data-action="go" data-route="${r}" ${S.route === r || (r === "overview" && ["issue", "assign", "session"].includes(S.route)) || (r === "events" && ["event", "event-edit"].includes(S.route)) ? 'aria-current="page"' : ""}>${label}${extra}</button>`;
   return `<header class="topbar"><div class="wrap">
       ${brand()}
       <nav class="nav" aria-label="Admin">
         ${tab("overview", "Sessions", un ? `<span class="count" aria-label="${un} need assigning">${un}</span>` : "")}
+        ${tab("events", "Events")}
         ${tab("advisers", "Advisers")}
         ${tab("insights", "Insights")}
       </nav>
       <div class="topbar-end"><button class="btn btn-sm btn-secondary" data-action="preview-portal">${icon("eye")}<span class="btn-label">Adviser preview</span></button></div>
     </div></header>
-    <main id="main"><div class="wrap">${{ overview: overviewPage, session: sessionPage, issue: issuePage, assign: assignPage, advisers: advisersPage, insights: insightsPage }[S.route]()}</div></main>`;
+    <main id="main"><div class="wrap">${{ overview: overviewPage, session: sessionPage, issue: issuePage, assign: assignPage, advisers: advisersPage, insights: insightsPage, events: eventsAdminPage, event: eventAdminPage, "event-edit": () => S.evf ? eventEditPage() : eventsAdminPage() }[S.route]()}</div></main>`;
 }
 function adminSignIn() {
   return signinScreen(`<form data-form="admin-login" novalidate>
@@ -1591,6 +1734,374 @@ async function saveEdit(btn) {
     S.notice = { sessionId: ss.id, kind: failed.length ? "warn" : "ok", failed, text: updated ? `Certificate saved and ${plural(updated, "issued certificate")} updated.` : "Certificate saved. New attendees will get the updated version." };
     openSession(ss.id, { keepNotice: true }); toast("Certificate saved", "ok");
   } catch (e) { setBusy(btn, false); toast(e.message || "The changes couldn't be saved. Try again.", "err"); }
+}
+
+
+// =====================================================================
+// Events: upcoming Financial Solutions events advisers can browse and RSVP to
+// =====================================================================
+const EVENT_TYPES = [
+  { k: "online", label: "Online session", plural: "Online sessions", icon: "camera-video" },
+  { k: "in-person", label: "In-person event", plural: "In-person events", icon: "geo-alt" },
+  { k: "community", label: "Community event", plural: "Community events", icon: "people" },
+];
+const evType = (k) => EVENT_TYPES.find(t => t.k === k) || EVENT_TYPES[0];
+const newEvent = () => ({ id: "", title: "", type: "online", date: "", startTime: "", endTime: "", location: "", hosts: "", cpdHours: "", summary: "", description: "",
+  images: [], files: [], rsvp: { mode: "hubspot", portalId: "", formId: "", region: "eu1", style: "legacy" }, status: "published" });
+const EVENT_FIELDS = Object.keys(newEvent());
+const pad2 = (n) => String(n).padStart(2, "0");
+const localNow = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+const evStart = (ev) => (ev.date || "9999-12-31") + "T" + (ev.startTime || "00:00");
+const isPast = (ev) => !!ev.date && (ev.date + "T" + (ev.endTime || ev.startTime || "23:59")) < localNow();
+function fmtTime(t) { if (!t) return ""; const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}${m ? "." + pad2(m) : ""}${h >= 12 ? "pm" : "am"}`; }
+const timeRange = (ev) => ev.startTime ? fmtTime(ev.startTime) + (ev.endTime ? " to " + fmtTime(ev.endTime) : "") : "";
+const longDate = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Date to be confirmed";
+const shortDate = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "Date to be confirmed";
+const fileSize = (b) => !b ? "" : b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1024 / 1024).toFixed(1) + " MB";
+const fileKind = (f) => /pdf/.test(f.type) ? "PDF" : /word|msword/.test(f.type) ? "Word" : /presentation|powerpoint/.test(f.type) ? "PowerPoint" : /sheet|excel|csv/.test(f.type) ? "Spreadsheet" : /^image\//.test(f.type) ? "Image" : "File";
+const visibleEvents = () => S.view === "adviser" ? S.advEvents : store.events();
+const eventById = (id) => visibleEvents().find(e => e.id === id) || store.events().find(e => e.id === id);
+const paragraphs = (t) => String(t || "").trim().split(/\n\s*\n/).filter(Boolean).map(p => `<p>${esc(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
+
+// ---------- browse ----------
+function eventsBrowser(admin) {
+  const E = S.ev, all = visibleEvents().filter(ev => admin || ev.status !== "draft");
+  const inWhen = all.filter(ev => E.when === "past" ? isPast(ev) : !isPast(ev));
+  const count = (k) => inWhen.filter(ev => k === "all" || ev.type === k).length;
+  const list = inWhen.filter(ev => E.filter === "all" || ev.type === E.filter)
+    .sort((a, b) => E.when === "past" ? evStart(b).localeCompare(evStart(a)) : evStart(a).localeCompare(evStart(b)));
+  const tabs = [["all", "All events"], ...EVENT_TYPES.map(t => [t.k, t.plural])];
+  const filterLabel = E.filter === "all" ? "events" : evType(E.filter).plural.toLowerCase();
+  return `<div class="ev-toolbar">
+      <div class="ev-tabs" role="group" aria-label="Event type">${tabs.map(([k, l]) => `<button type="button" data-action="ev-filter" data-v="${k}" aria-pressed="${E.filter === k}">${l}<span class="n">${count(k)}</span></button>`).join("")}</div>
+      <div class="seg" role="group" aria-label="When">${[["upcoming", "Upcoming"], ["past", "Past"]].map(([k, l]) => `<button type="button" data-action="ev-when" data-v="${k}" aria-pressed="${E.when === k}">${l}</button>`).join("")}</div>
+    </div>
+    ${list.length ? `<div class="ev-grid">${list.map(ev => eventCard(ev, admin)).join("")}</div>`
+      : `<div class="empty">${icon("calendar3")}<strong>No ${E.when === "past" ? "past" : "upcoming"} ${filterLabel}</strong><span>${admin ? (E.when === "past" ? "Events move here once they've finished." : "Create an event and it appears here and in advisers' hubs.") : E.when === "past" ? "Events you could have joined appear here once they've finished." : "New events are added regularly. Check back soon."}</span>${admin && E.when !== "past" ? `<button class="btn btn-md btn-primary" data-action="ev-new">${icon("plus-lg")} New event</button>` : ""}</div>`}`;
+}
+function eventCover(ev, cls = "") {
+  const t = evType(ev.type), img = ev.images && ev.images[0];
+  return img ? `<img class="${cls}" src="${esc(store.eventFileUrl(img.id))}" alt="" loading="lazy">`
+    : `<div class="ev-ph ${cls}" aria-hidden="true">${icon(t.icon)}</div>`;
+}
+function eventCard(ev, admin) {
+  const t = evType(ev.type), d = ev.date ? new Date(ev.date + "T00:00:00") : null;
+  return `<article class="ev-card${isPast(ev) ? " past" : ""}">
+    <div class="ev-media">${eventCover(ev)}
+      <span class="ev-type">${icon(t.icon)} ${t.label}</span>
+      ${d ? `<span class="ev-date" aria-hidden="true"><b>${d.getDate()}</b>${d.toLocaleDateString("en-GB", { month: "short" })}</span>` : ""}
+      ${ev.images && ev.images.length > 1 ? `<span class="ev-imgs" aria-hidden="true">${icon("image")} ${ev.images.length}</span>` : ""}
+    </div>
+    <div class="ev-body">
+      <p class="ev-when">${shortDate(ev.date)}${ev.startTime ? ` · ${timeRange(ev)}` : ""}</p>
+      <h3><button class="ev-link" data-action="open-event" data-id="${ev.id}">${esc(ev.title)}</button></h3>
+      ${ev.summary ? `<p class="ev-sum">${esc(ev.summary)}</p>` : ""}
+      <div class="ev-meta">${ev.location ? `<span>${icon("geo-alt")} ${esc(ev.location)}</span>` : ""}${Number(ev.cpdHours) ? `<span>${icon("award")} ${fmtHours(ev.cpdHours)} CPD</span>` : ""}${ev.files && ev.files.length ? `<span>${icon("paperclip")} ${plural(ev.files.length, "file")}</span>` : ""}</div>
+      ${admin ? `<div class="ev-admin">${ev.status === "draft" ? `<span class="chip warn">Draft</span>` : `<span class="chip ok">${icon("check2")} Published</span>`}${ev.rsvp && ev.rsvp.mode === "hubspot" ? `<span class="chip neutral">HubSpot RSVP</span>` : `<span class="chip neutral">No RSVP</span>`}</div>` : ""}
+    </div>
+  </article>`;
+}
+function eventsAdminPage() {
+  return `<div class="page-head"><div><h1>Events</h1><p class="muted">Online sessions, in-person and community events advisers see in their hub.</p></div>
+      <button class="btn btn-lg btn-primary" data-action="ev-new">${icon("plus-lg")} New event</button></div>
+    ${S.notice && S.notice.events ? msg("ok", `<strong>${esc(S.notice.text)}</strong>`) : ""}
+    ${eventsBrowser(true)}`;
+}
+
+// ---------- one event ----------
+function carousel(ev) {
+  const imgs = ev.images || [];
+  if (!imgs.length) return `<div class="ev-hero-ph">${icon(evType(ev.type).icon)}</div>`;
+  const n = imgs.length;
+  return `<div class="carousel" data-n="${n}">
+    <div class="car-track" ${n > 1 ? `tabindex="0" role="region" aria-roledescription="carousel" aria-label="Event images. Use the arrow keys to move between images."` : ""}>
+      ${imgs.map((im, i) => `<figure class="car-slide"><img src="${esc(store.eventFileUrl(im.id))}" alt="${esc(ev.title)}${n > 1 ? `, image ${i + 1} of ${n}` : ""}" ${i ? 'loading="lazy"' : ""}></figure>`).join("")}
+    </div>
+    ${n > 1 ? `<button class="car-btn prev" data-action="car" data-dir="-1" aria-label="Previous image">${icon("chevron-left")}</button>
+      <button class="car-btn next" data-action="car" data-dir="1" aria-label="Next image">${icon("chevron-right")}</button>
+      <div class="car-dots">${imgs.map((_, i) => `<button data-action="car-go" data-i="${i}" aria-label="Show image ${i + 1}" ${i ? "" : 'aria-current="true"'}></button>`).join("")}</div>
+      <span class="car-count" aria-hidden="true">1 / ${n}</span>` : ""}
+  </div>`;
+}
+function rsvpPanel(ev, admin) {
+  const r = ev.rsvp || {};
+  if (r.mode !== "hubspot") return "";
+  if (isPast(ev)) return `<section class="panel ev-rsvp" aria-labelledby="h-rsvp"><h2 id="h-rsvp">RSVP</h2><p class="muted">This event has finished.</p></section>`;
+  const ready = r.portalId && r.formId;
+  const body = !ready ? `<p class="muted">Registration opens soon.</p>`
+    : HUB_MODE !== "server" ? `<div class="hs-note">${icon("info-circle")}<span>The HubSpot form (portal ${esc(r.portalId)}) loads here on the live hub. Forms can't load inside this claude.ai preview.</span></div>`
+    : `<div id="hs-slot" data-id="${ev.id}"></div>`;
+  return `<section class="panel ev-rsvp" aria-labelledby="h-rsvp"><div><h2 id="h-rsvp">RSVP</h2><p class="muted small">${admin ? "This is the live form. Anything submitted here goes to HubSpot." : "Let us know you're coming."}</p></div>${body}</section>`;
+}
+function eventDetail(ev, admin) {
+  const t = evType(ev.type), past = isPast(ev);
+  const back = `<button class="back" data-action="${admin ? "go" : "adv-tab"}" data-route="events" data-v="events">${icon("arrow-left")} Events</button>`;
+  const deleting = admin && S.ev.del === ev.id;
+  const facts = `<section class="panel ev-facts" aria-label="Event details">
+      <ul class="facts">
+        <li>${icon("calendar3")}<div><b>${longDate(ev.date)}</b>${ev.startTime ? `<span>${timeRange(ev)}</span>` : ""}</div></li>
+        ${ev.location ? `<li>${icon(ev.type === "online" ? "camera-video" : "geo-alt")}<div><b>${esc(ev.location)}</b></div></li>` : ""}
+        ${ev.hosts ? `<li>${icon("person")}<div><span>Presented by</span><b>${esc(ev.hosts)}</b></div></li>` : ""}
+        ${Number(ev.cpdHours) ? `<li>${icon("award")}<div><b>${fmtHours(ev.cpdHours)} CPD</b><span>Your certificate appears in this hub afterwards.</span></div></li>` : ""}
+      </ul>
+      ${ev.date && !past ? `<button class="btn btn-md btn-secondary" data-action="ev-ics" data-id="${ev.id}">${icon("calendar-plus")} Add to calendar</button>` : ""}
+    </section>`;
+  const files = ev.files && ev.files.length ? `<section class="ev-section" aria-labelledby="h-files"><h2 id="h-files">Files</h2>
+      <ul class="ev-files">${ev.files.map(f => `<li>${icon("file-earmark")}<div><b>${esc(f.name)}</b><span>${fileKind(f)}${f.size ? " · " + fileSize(f.size) : ""}</span></div>
+        <button class="btn btn-sm btn-secondary" data-action="ev-file" data-id="${ev.id}" data-f="${esc(f.id)}" aria-label="Download ${esc(f.name)}">${icon("download")} Download</button></li>`).join("")}</ul></section>` : "";
+  return `<div class="page-head"><div>${back}
+      <div class="ev-chips"><span class="chip new">${icon(t.icon)} ${t.label}</span>${past ? `<span class="chip neutral">Finished</span>` : ""}${admin && ev.status === "draft" ? `<span class="chip warn">Draft: only admins can see this</span>` : ""}</div>
+      <h1>${esc(ev.title)}</h1><p class="muted">${longDate(ev.date)}${ev.startTime ? ` · ${timeRange(ev)}` : ""}</p></div>
+      ${admin ? `<div class="row head-actions"><button class="btn btn-md btn-secondary" data-action="ev-edit" data-id="${ev.id}">${icon("pencil")} Edit event</button>
+        <button class="btn btn-md btn-danger" data-action="ev-del" data-id="${ev.id}" aria-expanded="${deleting}">${icon("trash3")} Delete</button></div>` : ""}</div>
+    ${deleting ? `<div class="panel delete-panel">${msg("warn", `<strong>Delete ${esc(ev.title)}?</strong><span>This removes the event, its images and files from the hub. It doesn't change anything in HubSpot. This can't be undone.</span>`)}
+      <div class="row"><button class="btn btn-sm btn-danger armed" data-action="ev-del-confirm" data-id="${ev.id}">${icon("trash3")} Delete event</button><button class="btn btn-sm btn-secondary" data-action="ev-del-cancel">Cancel</button></div></div>` : ""}
+    ${S.notice && S.notice.eventId === ev.id ? msg("ok", `<strong>${esc(S.notice.text)}</strong>`) : ""}
+    <div class="ev-detail">
+      <div class="ev-media-col">${carousel(ev)}</div>
+      <aside class="ev-side">${facts}${rsvpPanel(ev, admin)}</aside>
+      <div class="ev-main">
+        ${ev.summary ? `<p class="ev-lead">${esc(ev.summary)}</p>` : ""}
+        ${ev.description ? `<section class="ev-section" aria-labelledby="h-about"><h2 id="h-about">About this event</h2><div class="prose">${paragraphs(ev.description)}</div></section>` : ""}
+        ${files}
+      </div>
+    </div>`;
+}
+function eventAdminPage() {
+  const ev = store.events().find(e => e.id === S.ev.openId);
+  if (!ev) return `<div class="page-head"><div><button class="back" data-action="go" data-route="events">${icon("arrow-left")} Events</button><h1>Event not found</h1></div></div><div class="empty"><strong>This event no longer exists</strong><span>It may have been deleted.</span></div>`;
+  return eventDetail(ev, true);
+}
+function openEvent(id) {
+  S.ev.del = null;
+  if (S.view === "adviser") { S.advEventId = id; render(); window.scrollTo(0, 0); const h = $("main h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
+  else { S.ev.openId = id; go("event"); }
+}
+
+// ---------- create and edit ----------
+function evInput(id, label, k, type = "text", attrs = "", required = false, help = "") {
+  const F = S.evf, e = F.errors[k], v = F.ev[k];
+  return `<label class="field"><span>${label}${required ? ' <span class="req" aria-hidden="true">*</span>' : ""}</span>
+    <input id="${id}" type="${type}" data-ebind="${k}" value="${esc(v)}" ${attrs} ${required ? "required" : ""} ${e ? `aria-invalid="true" aria-describedby="eerr-${k}"` : help ? `aria-describedby="ehelp-${k}"` : ""}>
+    ${help && !e ? `<span class="help" id="ehelp-${k}">${help}</span>` : ""}${e ? `<p class="error-text" id="eerr-${k}">${icon("exclamation-circle")} ${esc(e)}</p>` : ""}</label>`;
+}
+function evArea(id, label, k, rows, attrs = "", help = "") {
+  const F = S.evf, e = F.errors[k];
+  return `<label class="field"><span>${label}</span><textarea id="${id}" rows="${rows}" data-ebind="${k}" ${attrs} ${e ? `aria-invalid="true" aria-describedby="eerr-${k}"` : help ? `aria-describedby="ehelp-${k}"` : ""}>${esc(F.ev[k])}</textarea>
+    ${help && !e ? `<span class="help" id="ehelp-${k}">${help}</span>` : ""}${e ? `<p class="error-text" id="eerr-${k}">${icon("exclamation-circle")} ${esc(e)}</p>` : ""}</label>`;
+}
+function eventEditPage() {
+  const F = S.evf, ev = F.ev, r = ev.rsvp, busy = F.uploading > 0;
+  const regions = [["eu1", "EU (eu1)"], ["na1", "US (na1)"]]; if (r.region && !regions.some(x => x[0] === r.region)) regions.push([r.region, r.region]);
+  const imgs = ev.images.map((im, i) => `<li class="thumb"><img src="${esc(store.eventFileUrl(im.id))}" alt="">
+      ${i === 0 ? `<span class="cover-tag">Cover</span>` : ""}
+      <div class="thumb-actions">
+        <button class="btn btn-sm btn-icon btn-secondary" data-action="ev-img-move" data-i="${i}" data-dir="-1" ${i ? "" : "disabled"} aria-label="Move image ${i + 1} earlier">${icon("chevron-left")}</button>
+        <button class="btn btn-sm btn-icon btn-secondary" data-action="ev-img-move" data-i="${i}" data-dir="1" ${i < ev.images.length - 1 ? "" : "disabled"} aria-label="Move image ${i + 1} later">${icon("chevron-right")}</button>
+        <button class="btn btn-sm btn-icon btn-secondary" data-action="ev-img-remove" data-i="${i}" aria-label="Remove image ${i + 1}">${icon("trash3")}</button></div></li>`).join("");
+  return `<div class="page-head"><div><button class="back" data-action="ev-cancel">${icon("arrow-left")} ${ev.id ? "Back to event" : "Events"}</button>
+      <h1>${ev.id ? "Edit event" : "New event"}</h1><p class="muted">Fields marked <span class="req">*</span> are required.</p></div></div>
+    <form class="ev-form" data-form="event" novalidate>
+      <section class="panel" aria-labelledby="h-ev-details"><h2 id="h-ev-details">Details</h2>
+        ${evInput("e-title", "Event title", "title", "text", 'autocomplete="off" maxlength="160" placeholder="e.g. Growing your client bank: a practical guide"', true)}
+        <fieldset class="choice three" aria-describedby="${F.errors.type ? "eerr-type" : ""}"><legend class="field-label">Type <span class="req" aria-hidden="true">*</span></legend>
+          ${EVENT_TYPES.map(t => `<label><input type="radio" name="ev-type" value="${t.k}" data-ebind="type" ${ev.type === t.k ? "checked" : ""}><span class="choice-title">${icon(t.icon)} ${t.label}</span></label>`).join("")}</fieldset>
+        <div class="fields">${evInput("e-date", "Date", "date", "date", "", true)}${evInput("e-start", "Start time", "startTime", "time")}${evInput("e-end", "End time", "endTime", "time")}</div>
+        <div class="fields two">${evInput("e-loc", "Location", "location", "text", 'maxlength="160" placeholder="e.g. Sandy Park, Exeter, or Online"')}${evInput("e-hosts", "Presented by", "hosts", "text", 'maxlength="160" placeholder="Optional"')}</div>
+        <div class="fields two">${evInput("e-cpd", "CPD hours", "cpdHours", "number", 'min="0" max="40" step="0.25" inputmode="decimal" placeholder="Optional"', false, "Leave blank if it doesn't count towards CPD.")}<span></span></div>
+        ${evArea("e-sum", "Short summary", "summary", 2, 'maxlength="200"', "One or two sentences. Shown on the event card.")}
+        ${evArea("e-desc", "Full description", "description", 8, 'maxlength="6000"', "Shown on the event page. Leave a blank line to start a new paragraph.")}
+      </section>
+
+      <section class="panel" aria-labelledby="h-ev-imgs"><div><h2 id="h-ev-imgs">Images</h2><p class="muted small">Add one image, or several to show them as a carousel. The first image is the cover on the event card.</p></div>
+        ${imgs ? `<ul class="thumbs">${imgs}</ul>` : ""}
+        <label class="drop compact" data-drop="ev-img">${icon("image")}<span><strong>${ev.images.length ? "Add more images" : "Choose images"}</strong><br><small>JPG, PNG or WebP. Large photos are resized for you.</small></span><input id="ev-img-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label>
+      </section>
+
+      <section class="panel" aria-labelledby="h-ev-files"><div><h2 id="h-ev-files">Files <span class="muted small">(optional)</span></h2><p class="muted small">Agendas, slides or joining instructions. Advisers can download them from the event page.</p></div>
+        ${ev.files.length ? `<ul class="ev-files edit">${ev.files.map((f, i) => `<li>${icon("file-earmark")}<div><b>${esc(f.name)}</b><span>${fileKind(f)}${f.size ? " · " + fileSize(f.size) : ""}</span></div><button class="btn btn-sm btn-secondary" data-action="ev-file-remove" data-i="${i}" aria-label="Remove ${esc(f.name)}">${icon("trash3")} Remove</button></li>`).join("")}</ul>` : ""}
+        <label class="drop compact" data-drop="ev-file">${icon("paperclip")}<span><strong>Add files</strong><br><small>${HUB_MODE === "server" ? "PDF, Word, PowerPoint, Excel or images, up to 5 MB each." : "PDF or images in this preview. Word and PowerPoint work on the live hub."}</small></span><input id="ev-file-input" type="file" multiple></label>
+      </section>
+
+      <section class="panel" aria-labelledby="h-ev-rsvp"><div><h2 id="h-ev-rsvp">RSVP</h2><p class="muted small">Advisers RSVP through a HubSpot form shown on the event page, so registrations land in HubSpot.</p></div>
+        <fieldset class="choice"><legend class="visually-hidden">RSVP</legend>
+          <label><input type="radio" name="ev-rsvp" value="hubspot" data-rsvp="mode" ${r.mode === "hubspot" ? "checked" : ""}><span class="choice-title">HubSpot form</span><span class="choice-desc">Embed a form from your HubSpot account.</span></label>
+          <label><input type="radio" name="ev-rsvp" value="none" data-rsvp="mode" ${r.mode !== "hubspot" ? "checked" : ""}><span class="choice-title">No RSVP</span><span class="choice-desc">Advisers just see the details.</span></label></fieldset>
+        ${r.mode === "hubspot" ? `<div class="rsvp-fields">
+          <label class="field"><span>Paste the embed code <span class="muted">(optional)</span></span><textarea id="e-hs-paste" rows="3" data-action="hs-paste" placeholder="Paste the form's embed code from HubSpot and the IDs below fill in"></textarea><span class="help" id="hs-paste-help">${F.hsParsed ? esc(F.hsParsed) : "Or type the portal and form IDs yourself."}</span></label>
+          <div class="fields">
+            <label class="field"><span>Portal ID <span class="req" aria-hidden="true">*</span></span><input id="e-hs-portal" data-rsvp="portalId" inputmode="numeric" value="${esc(r.portalId)}" ${F.errors.portalId ? 'aria-invalid="true" aria-describedby="eerr-portalId"' : ""}>${F.errors.portalId ? `<p class="error-text" id="eerr-portalId">${icon("exclamation-circle")} ${esc(F.errors.portalId)}</p>` : ""}</label>
+            <label class="field wide2"><span>Form ID <span class="req" aria-hidden="true">*</span></span><input id="e-hs-form" data-rsvp="formId" autocomplete="off" value="${esc(r.formId)}" placeholder="e.g. 1a2b3c4d-…" ${F.errors.formId ? 'aria-invalid="true" aria-describedby="eerr-formId"' : ""}>${F.errors.formId ? `<p class="error-text" id="eerr-formId">${icon("exclamation-circle")} ${esc(F.errors.formId)}</p>` : ""}</label>
+          </div>
+          <div class="fields two">
+            <label class="field"><span>Region</span><select id="e-hs-region" data-rsvp="region">${regions.map(([v, l]) => `<option value="${esc(v)}" ${r.region === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+            <label class="field"><span>Form type</span><select id="e-hs-style" data-rsvp="style"><option value="legacy" ${r.style !== "frame" ? "selected" : ""}>Standard embed (hbspt.forms.create)</option><option value="frame" ${r.style === "frame" ? "selected" : ""}>New form editor (hs-form-frame)</option></select></label>
+          </div></div>` : ""}
+      </section>
+
+      <section class="panel" aria-labelledby="h-ev-vis"><h2 id="h-ev-vis">Visibility</h2>
+        <fieldset class="choice"><legend class="visually-hidden">Visibility</legend>
+          <label><input type="radio" name="ev-status" value="published" data-ebind="status" ${ev.status !== "draft" ? "checked" : ""}><span class="choice-title">Published</span><span class="choice-desc">Advisers see it in their hub.</span></label>
+          <label><input type="radio" name="ev-status" value="draft" data-ebind="status" ${ev.status === "draft" ? "checked" : ""}><span class="choice-title">Draft</span><span class="choice-desc">Only admins can see it.</span></label></fieldset>
+      </section>
+
+      <div class="row between ev-form-actions"><button type="button" class="btn btn-md btn-secondary" data-action="ev-cancel">Cancel</button>
+        <button type="submit" class="btn btn-lg btn-primary" ${busy || !S.canUpload ? "disabled" : ""}>${busy ? `Uploading ${plural(F.uploading, "file")}…` : ev.id ? "Save changes" : "Create event"}</button></div>
+    </form>`;
+}
+function startEventEdit(ev) {
+  const base = newEvent(), src = ev ? JSON.parse(JSON.stringify(ev)) : {};
+  S.evf = { ev: { ...base, ...src, rsvp: { ...base.rsvp, ...(src.rsvp || {}) }, images: src.images || [], files: src.files || [] }, errors: {}, added: [], removed: [], uploading: 0, hsParsed: "" };
+  go("event-edit");
+}
+function parseHubspot(code) {
+  const s = String(code || ""), g = (re) => (s.match(re) || [])[1] || "";
+  return {
+    portalId: g(/portalId["']?\s*[:=]\s*["']?(\d+)/i) || g(/data-portal-id=["']?(\d+)/i) || g(/forms\/embed\/(\d+)\.js/i),
+    formId: g(/formId["']?\s*[:=]\s*["']([0-9a-f-]{20,})/i) || g(/data-form-id=["']?([0-9a-f-]{20,})/i),
+    region: g(/region["']?\s*[:=]\s*["']([a-z]{2}\d)/i) || g(/data-region=["']?([a-z]{2}\d)/i) || g(/js-([a-z]{2}\d)\.hsforms/i),
+    style: /hs-form-frame|forms\/embed\/\d+\.js/i.test(s) ? "frame" : /hbspt\.forms\.create/i.test(s) ? "legacy" : "",
+  };
+}
+async function shrinkImage(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 1.5e6 || !window.createImageBitmap) return file;
+  try {
+    const bmp = await createImageBitmap(file), k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.86));
+    return blob ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
+  } catch (e) { return file; }
+}
+const FILE_TYPES = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ppt: "application/vnd.ms-powerpoint", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  xls: "application/vnd.ms-excel", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", csv: "text/csv",
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif" };
+async function addEventUploads(files, kind) {
+  const F = S.evf; if (!F) return;
+  const list = [...files], errs = [];
+  for (const f of list) {
+    const ext = (f.name.split(".").pop() || "").toLowerCase(), type = FILE_TYPES[ext] || f.type;
+    if (kind === "image" ? !/^image\/(jpeg|png|webp|gif)$/.test(type) : !Object.values(FILE_TYPES).includes(type)) { errs.push(`${f.name}: ${kind === "image" ? "use a JPG, PNG, WebP or GIF image" : "this type of file isn't supported"}`); continue; }
+    F.uploading++;
+  }
+  render();
+  for (const f0 of list) {
+    const ext = (f0.name.split(".").pop() || "").toLowerCase(), type = FILE_TYPES[ext] || f0.type;
+    if (kind === "image" ? !/^image\/(jpeg|png|webp|gif)$/.test(type) : !Object.values(FILE_TYPES).includes(type)) continue;
+    try {
+      let f = f0.type === type ? f0 : new File([f0], f0.name, { type });
+      if (kind === "image") f = await shrinkImage(f);
+      if (HUB_MODE === "server" && f.size > 5.5 * 1024 * 1024) throw new Error("it's over 5.5 MB");
+      const ref = await store.uploadEventFile(f);
+      if (S.evf !== F) { try { await store.deleteEventFile(ref.id); } catch (e) {} continue; }
+      F.added.push(ref.id);
+      (kind === "image" ? F.ev.images : F.ev.files).push(ref);
+    } catch (e) { errs.push(`${f0.name}: ${e.message || "upload failed"}`); }
+    finally { F.uploading--; }
+    if (S.route === "event-edit") render();
+  }
+  if (errs.length) toast(errs.length === 1 ? `Not added: ${errs[0]}` : `${plural(errs.length, "file")} couldn't be added. ${errs[0]}`, "err");
+}
+function validateEvent() {
+  const F = S.evf, ev = F.ev, e = {};
+  document.querySelectorAll("[data-ebind]").forEach(el => { if (el.type === "radio") { if (el.checked) ev[el.dataset.ebind] = el.value; } else ev[el.dataset.ebind] = el.value; });
+  document.querySelectorAll("[data-rsvp]").forEach(el => { if (el.type === "radio") { if (el.checked) ev.rsvp.mode = el.value; } else ev.rsvp[el.dataset.rsvp] = el.value.trim(); });
+  if (!ev.title.trim()) e.title = "Enter the event title.";
+  if (!ev.date) e.date = "Enter the date of the event.";
+  if (ev.startTime && ev.endTime && ev.endTime <= ev.startTime) e.endTime = "The end time must be after the start time.";
+  const h = Number(ev.cpdHours); if (ev.cpdHours !== "" && (isNaN(h) || h < 0 || h > 40)) e.cpdHours = "Enter CPD hours between 0 and 40, or leave it blank.";
+  if (ev.rsvp.mode === "hubspot") {
+    if (!/^\d{3,12}$/.test(ev.rsvp.portalId)) e.portalId = "Enter the HubSpot portal ID (numbers only).";
+    if (!/^[0-9a-f-]{20,}$/i.test(ev.rsvp.formId)) e.formId = "Enter the HubSpot form ID, or choose No RSVP.";
+  }
+  F.errors = e; return !Object.keys(e).length;
+}
+async function saveEvent(btn) {
+  const F = S.evf;
+  if (F.uploading) return;
+  if (!validateEvent()) { render(); focusFirstError(); announce("Check the highlighted fields."); return; }
+  setBusy(btn, true);
+  try {
+    const body = {}; EVENT_FIELDS.forEach(k => body[k] = F.ev[k]); body.title = body.title.trim();
+    const id = await store.saveEvent(body);
+    for (const fid of F.removed) { try { await store.deleteEventFile(fid); } catch (e) {} }
+    const isNew = !F.ev.id; S.evf = null; S.ev.openId = id;
+    S.notice = { eventId: id, text: isNew ? (body.status === "draft" ? "Event saved as a draft." : "Event created. Advisers can see it now.") : "Changes saved." };
+    go("event", { keepNotice: true }); toast(isNew ? "Event created" : "Changes saved", "ok");
+  } catch (e) { setBusy(btn, false); toast(e.message || "The event couldn't be saved. Try again.", "err"); }
+}
+async function cancelEventEdit() {
+  const F = S.evf; S.evf = null;
+  if (F) for (const fid of F.added) { try { await store.deleteEventFile(fid); } catch (e) {} }
+  if (F && F.ev.id) { S.ev.openId = F.ev.id; go("event"); } else go("events");
+}
+function eventICS(ev) {
+  const d = ev.date.replace(/-/g, ""), t = (x) => x.replace(":", "") + "00";
+  const txt = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/[,;]/g, m => "\\" + m);
+  let start, end;
+  if (ev.startTime) {
+    let et = ev.endTime; if (!et) { const [h, m] = ev.startTime.split(":").map(Number); et = pad2(Math.min(23, h + 1)) + ":" + pad2(m); }
+    start = `DTSTART;TZID=Europe/London:${d}T${t(ev.startTime)}`; end = `DTEND;TZID=Europe/London:${d}T${t(et)}`;
+  } else { const n = new Date(ev.date + "T00:00:00"); n.setDate(n.getDate() + 1); start = `DTSTART;VALUE=DATE:${d}`; end = `DTEND;VALUE=DATE:${n.getFullYear()}${pad2(n.getMonth() + 1)}${pad2(n.getDate())}`; }
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Financial Solutions//CPD Hub//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+    `UID:${ev.id}@fs-cpd-hub`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, start, end, `SUMMARY:${txt(ev.title)}`,
+    ev.location ? `LOCATION:${txt(ev.location)}` : "", `DESCRIPTION:${txt([ev.summary, ev.description].filter(Boolean).join("\n\n"))}`, "END:VEVENT", "END:VCALENDAR"].filter(Boolean);
+  return new Blob([lines.join("\r\n")], { type: "text/calendar" });
+}
+
+// ---------- carousel ----------
+function carState(track) {
+  const car = track.closest(".carousel"), n = +car.dataset.n, i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  car.querySelectorAll(".car-dots button").forEach((b, j) => { if (j === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+  const c = car.querySelector(".car-count"); if (c) c.textContent = `${Math.min(n, i + 1)} / ${n}`;
+  return { car, n, i };
+}
+function carGo(track, i) { const n = +track.closest(".carousel").dataset.n; i = (i + n) % n; track.scrollTo({ left: i * track.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("car-track")) carState(t); }, true);
+document.addEventListener("keydown", (e) => {
+  const t = e.target; if (!t.classList || !t.classList.contains("car-track") || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+  e.preventDefault(); const { i } = carState(t); carGo(t, i + (e.key === "ArrowRight" ? 1 : -1));
+});
+
+// ---------- HubSpot form ----------
+const hsNodes = new Map(), hsScripts = new Map();
+const hsHost = (region) => region && region !== "na1" ? `https://js-${region}.hsforms.net` : "https://js.hsforms.net";
+function loadScript(src, cache = true) {
+  if (cache && hsScripts.has(src)) return hsScripts.get(src);
+  const p = new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.async = true; s.onload = res; s.onerror = () => rej(new Error("The HubSpot form couldn't load.")); document.head.appendChild(s); });
+  if (cache) hsScripts.set(src, p); else p.catch(() => {});
+  return p;
+}
+function attachHubspot() {
+  const slot = document.getElementById("hs-slot"); if (!slot) return;
+  const ev = eventById(slot.dataset.id); if (!ev) return;
+  const r = ev.rsvp || {}, key = [ev.id, r.portalId, r.formId, r.region, r.style].join("|");
+  let node = hsNodes.get(key);
+  if (!node) { node = document.createElement("div"); node.className = "hs-host"; hsNodes.set(key, node); slot.replaceChildren(node); mountHubspot(node, r); }
+  else slot.replaceChildren(node);
+}
+async function mountHubspot(node, r) {
+  node.innerHTML = `<p class="muted small">Loading the form…</p>`;
+  try {
+    if (r.style === "frame") {
+      node.innerHTML = `<div class="hs-form-frame" data-region="${esc(r.region || "eu1")}" data-form-id="${esc(r.formId)}" data-portal-id="${esc(r.portalId)}"></div>`;
+      await loadScript(`${hsHost(r.region)}/forms/embed/${encodeURIComponent(r.portalId)}.js?t=${Date.now()}`, false);
+    } else {
+      await loadScript(`${hsHost(r.region)}/forms/embed/v2.js`);
+      const target = document.createElement("div"); target.id = "hsf-" + uid(); node.replaceChildren(target);
+      if (!document.body.contains(target)) return;
+      window.hbspt.forms.create({ region: r.region || "eu1", portalId: r.portalId, formId: r.formId, target: "#" + target.id, onFormReady: prefillHubspot });
+    }
+  } catch (e) {
+    node.innerHTML = `<p class="muted">The form couldn't load. Check your connection, or turn off any content blocker for this site, then refresh.</p>`;
+  }
+}
+function prefillHubspot(f) {
+  const el = f && f.jquery ? f[0] : f, a = S.adviser; if (!el || !el.querySelector || !a) return;
+  const [first, ...rest] = String(a.name || "").trim().split(/\s+/);
+  const set = (n, v) => { const i = el.querySelector(`input[name="${n}"]`); if (i && !i.value && v) { i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); } };
+  set("email", a.email); set("firstname", first); set("lastname", rest.join(" ")); set("company", a.firm);
 }
 
 // ---------- issue flow ----------
@@ -2016,9 +2527,15 @@ function insightsPage() {
 function adviserShell() {
   if (S.boot === "loading" || (!S.adviser && S.boot !== "ready" && S.boot !== "error")) return signinScreen(`<p class="muted">Loading…</p>`, "Your CPD certificates", "");
   if (!S.adviser) return signInCard();
+  const advTab = (k, label) => `<button type="button" data-action="adv-tab" data-v="${k}" ${S.advTab === k ? 'aria-current="page"' : ""}>${label}</button>`;
   const top = `<header class="topbar"><div class="wrap narrow">${brand()}
+      <nav class="nav" aria-label="Hub">${advTab("certs", "My certificates")}${advTab("events", "Events")}</nav>
       ${!S.previewing ? `<div class="topbar-end"><button class="btn btn-sm btn-ghost guide-link" data-action="guide">How it works</button><button class="btn btn-sm btn-secondary" data-action="logout">${icon("box-arrow-right")}<span class="btn-label">Sign out</span></button></div>` : ""}</div></header>`;
   const band = `${S.previewing ? `<div class="preview-bar" role="region" aria-label="Preview"><div class="wrap narrow">${icon("eye")}<span>Previewing <strong>${esc(S.adviser.name)}</strong>'s view</span><button class="btn btn-sm btn-on-dark" data-action="end-preview">End preview</button></div></div>` : ""}`;
+  if (S.advTab === "events") {
+    const ev = S.advEventId && S.advEvents.find(e => e.id === S.advEventId);
+    return top + band + `<main id="main"><div class="wrap narrow">${ev ? eventDetail(ev, false) : `<div class="page-head"><div><h1>Events</h1><p class="muted">Online sessions, in-person and community events from Financial Solutions.</p></div></div>${eventsBrowser(false)}`}</div></main>`;
+  }
   const list = sortCerts(S.adviserCerts), hours = list.reduce((s, c) => s + (Number(c.cpdHours) || 0), 0);
   return top + band + `<main id="main"><div class="wrap narrow">
     <div class="page-head"><div><h1>My CPD certificates</h1><p class="muted">${esc(S.adviser.name)} · ${esc(S.adviser.email)}</p></div>
@@ -2323,7 +2840,7 @@ function startFlow(session, step = 1) {
   go("issue"); schedulePreview(0);
 }
 function previewAs(adviser) {
-  S.previewing = true; S.view = "adviser"; S.adviser = adviser;
+  S.previewing = true; S.view = "adviser"; S.adviser = adviser; S.advTab = "certs"; S.advEventId = ""; S.advEvents = store.events().filter(e => e.status !== "draft");
   S.adviserCerts = adviser ? store.certs().filter(c => c.adviserId === adviser.id) : [];
   S.login = { step: "email", email: "", error: "", busy: false };
   render(); window.scrollTo(0, 0);
@@ -2337,7 +2854,24 @@ document.addEventListener("click", async (e) => {
   if (a !== "delete" && S.armed) S.armed = null;
   try {
     switch (a) {
-      case "go": go(t.dataset.route); break;
+      case "go": if (t.dataset.route === "events") S.ev.del = null; go(t.dataset.route); break;
+      case "adv-tab": S.advTab = t.dataset.v; S.advEventId = ""; render(); window.scrollTo(0, 0); break;
+      case "ev-new": startEventEdit(null); break;
+      case "ev-filter": S.ev.filter = t.dataset.v; render(); break;
+      case "ev-when": S.ev.when = t.dataset.v; render(); break;
+      case "open-event": openEvent(id); break;
+      case "ev-edit": { const ev = store.events().find(x => x.id === id); if (ev) startEventEdit(ev); break; }
+      case "ev-del": S.ev.del = S.ev.del === id ? null : id; render(); break;
+      case "ev-del-cancel": S.ev.del = null; render(); break;
+      case "ev-del-confirm": { const ev = store.events().find(x => x.id === id); if (!ev) break; setBusy(t, true); await store.deleteEvent(ev); S.ev.del = null; S.notice = { events: true, text: `Deleted ${ev.title}.` }; go("events", { keepNotice: true }); toast("Event deleted", "ok"); break; }
+      case "ev-cancel": await cancelEventEdit(); break;
+      case "ev-img-move": { const L = S.evf.ev.images, i = +t.dataset.i, j = i + +t.dataset.dir; if (j < 0 || j >= L.length) break; [L[i], L[j]] = [L[j], L[i]]; render(); document.querySelector(`[data-action="ev-img-move"][data-i="${j}"][data-dir="${t.dataset.dir}"]`)?.focus(); break; }
+      case "ev-img-remove": { const F = S.evf, [x] = F.ev.images.splice(+t.dataset.i, 1); if (x) (F.added.includes(x.id) ? store.deleteEventFile(x.id).catch(() => {}) : F.removed.push(x.id)); render(); break; }
+      case "ev-file-remove": { const F = S.evf, [x] = F.ev.files.splice(+t.dataset.i, 1); if (x) (F.added.includes(x.id) ? store.deleteEventFile(x.id).catch(() => {}) : F.removed.push(x.id)); render(); break; }
+      case "ev-file": { const ev = eventById(id), f = ev && ev.files.find(x => x.id === t.dataset.f); if (!f) break; setBusy(t, true); try { await saveFile(f.name, await store.eventFileBlob(f), "Downloaded"); } finally { setBusy(t, false); } break; }
+      case "ev-ics": { const ev = eventById(id); if (ev) await saveFile(safeFile(ev.title) + ".ics", eventICS(ev), "Calendar file downloaded"); break; }
+      case "car": { const tr = t.closest(".carousel").querySelector(".car-track"), { i } = carState(tr); carGo(tr, i + +t.dataset.dir); break; }
+      case "car-go": carGo(t.closest(".carousel").querySelector(".car-track"), +t.dataset.i); break;
       case "issue-new": startFlow(null); break;
       case "issue-more": case "open-session": openSession(id); break;
       case "edit-session": { const st = sessionById(S.sessionId); if (!st) break; S.flow = newFlow({ ...newSession(), ...st }); S.flow.edit = true; S.preview = { node: null, error: "" }; go("issue"); schedulePreview(0); break; }
@@ -2418,6 +2952,10 @@ document.addEventListener("change", async (e) => {
   const t = e.target, F = S.flow;
   if (t.id === "sp-csv-input") { const f = t.files[0]; t.value = ""; if (f) { S.sp.csv = { fileName: f.name, ...readPeopleCSV(await f.text()) }; render(); $("#sp-bulk")?.scrollIntoView({ block: "nearest" }); } return; }
   if (t.dataset.action === "reissue-toggle") { S.flow.reissue = t.checked; return; }
+  if (t.id === "ev-img-input") { const f = [...t.files]; t.value = ""; return addEventUploads(f, "image"); }
+  if (t.id === "ev-file-input") { const f = [...t.files]; t.value = ""; return addEventUploads(f, "file"); }
+  if (S.evf && t.dataset.rsvp) { S.evf.ev.rsvp[t.dataset.rsvp] = t.value; if (t.type === "radio") { S.evf.errors = {}; render(); } return; }
+  if (S.evf && t.dataset.ebind) { S.evf.ev[t.dataset.ebind] = t.value; return; }
   if (t.id === "att-input") { const f = t.files[0]; t.value = ""; return handleAttendeeCSV(f); }
   if (t.id === "cert-input") { const f = [...t.files]; t.value = ""; return handleUploads(f); }
   if (t.id === "backup-input") { const f = t.files[0]; t.value = ""; if (f) await importBackup(f); return; }
@@ -2445,6 +2983,19 @@ document.addEventListener("input", (e) => {
   if (t.dataset.action === "search") { S.dir.search = t.value; S.dir.limit = 50; render(); return; }
   if (t.dataset.action === "cv-q") { S.cv.q = t.value; S.cv.limit = 50; render(); return; }
   if (t.matches && t.matches(".signin-panel input") && t.getAttribute("aria-invalid")) setFormError(t, "");
+  if (S.evf && t.dataset.ebind && t.type !== "radio") { S.evf.ev[t.dataset.ebind] = t.value; if (S.evf.errors[t.dataset.ebind] && t.value) { delete S.evf.errors[t.dataset.ebind]; setFormError(t, ""); } return; }
+  if (S.evf && t.dataset.rsvp && t.tagName === "INPUT") { S.evf.ev.rsvp[t.dataset.rsvp] = t.value.trim(); return; }
+  if (S.evf && t.dataset.action === "hs-paste") {
+    const h = parseHubspot(t.value), r = S.evf.ev.rsvp, help = $("#hs-paste-help");
+    if (h.portalId) { r.portalId = h.portalId; const i = $("#e-hs-portal"); if (i) { i.value = h.portalId; setFormError(i, ""); } }
+    if (h.formId) { r.formId = h.formId; const i = $("#e-hs-form"); if (i) { i.value = h.formId; setFormError(i, ""); } }
+    if (h.region) { r.region = h.region; const sel = $("#e-hs-region"); if (sel) { if (![...sel.options].some(o => o.value === h.region)) sel.add(new Option(h.region, h.region)); sel.value = h.region; } }
+    if (h.style) { r.style = h.style; const sel = $("#e-hs-style"); if (sel) sel.value = h.style; }
+    const found = h.portalId && h.formId;
+    S.evf.hsParsed = !t.value.trim() ? "" : found ? `Found portal ${h.portalId} and form ${h.formId}.` : "We couldn't find a portal and form ID in that. Type them below instead.";
+    if (help) help.textContent = S.evf.hsParsed || "Or type the portal and form IDs yourself.";
+    return;
+  }
   if (t.dataset.sbind && t.type !== "checkbox" && t.tagName !== "SELECT") {
     S.flow.session[t.dataset.sbind] = t.value; schedulePreview(); if (t.value) clearFieldError(t.dataset.sbind, t);
     if (t.type === "range") { const v = $("#pos-val"); if (v) v.textContent = t.value; }
@@ -2454,6 +3005,7 @@ document.addEventListener("submit", async (e) => {
   const form = e.target, f = form.dataset.form; if (!f) return; e.preventDefault();
   const btn = form.querySelector('button[type="submit"]'); if (btn && btn.dataset.busy) return;
   const L = S.login;
+  if (f === "event") { await saveEvent(btn); return; }
   if (f === "add-attendee") {
     const ss = sessionById(S.sessionId); if (!ss) return;
     const nameI = $("#sp-name"), emailI = $("#sp-email"), firmI = $("#sp-firm"); setFormError(nameI, ""); setFormError(emailI, "");
@@ -2506,6 +3058,7 @@ document.addEventListener("submit", async (e) => {
 });
 async function signedIn(adviser) {
   S.adviser = adviser; S.adviserCerts = await store.myCertificates(adviser); S.login.step = "email";
+  S.advTab = "certs"; S.advEventId = ""; try { S.advEvents = await store.adviserEvents(); } catch (e) { S.advEvents = []; }
   render(); window.scrollTo(0, 0);
   const k = "adviser:" + adviser.id;
   if (!adviser.welcomed && !hasWelcomed(k)) showWelcome(k); else { const h = $("main h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
@@ -2518,6 +3071,8 @@ async function signedIn(adviser) {
   const files = e.dataTransfer.files, k = z.dataset.drop;
   if (k === "att") handleAttendeeCSV(files[0]);
   else if (k === "certs") handleUploads(files);
+  else if (k === "ev-img") addEventUploads(files, "image");
+  else if (k === "ev-file") addEventUploads(files, "file");
   else if (k === "sp-csv" && files[0]) files[0].text().then(tx => { S.sp.csv = { fileName: files[0].name, ...readPeopleCSV(tx) }; render(); });
   else if (k === "dir" && files[0]) files[0].text().then(tx => { S.dir.csv = { fileName: files[0].name, ...readPeopleCSV(tx) }; render(); });
   else if (k === "tpl" && files[0]) { S.flow.templateFile = files[0]; render(); schedulePreview(0); }
@@ -2550,7 +3105,7 @@ document.addEventListener("focusout", e => { const g = e.target.closest && e.tar
     if (r.error) { S.boot = "error"; S.bootError = r.error; }
     else {
       S.boot = "ready"; S.isAdmin = !!r.admin; S.canUpload = !!r.canUpload;
-      if (r.adviser) { S.adviser = r.adviser; S.adviserCerts = await store.myCertificates(r.adviser); if (S.view !== "guide") S.view = "adviser"; }
+      if (r.adviser) { S.adviser = r.adviser; S.adviserCerts = await store.myCertificates(r.adviser); try { S.advEvents = await store.adviserEvents(); } catch (e) { S.advEvents = []; } if (S.view !== "guide") S.view = "adviser"; }
       if (HUB_MODE === "server" && r.admin && S.view !== "guide") S.view = "admin";
     }
   } catch (e) { S.boot = "error"; S.bootError = e.message || "The hub could not start."; }
